@@ -1,4 +1,0 @@
-# Parte IV - Variáveis Instrumentais {.unnumbered}
-
-<!-- Texto de apresentação da Parte IV: o Prof. Marcelo Justus enviará em arquivo separado.
-     O título acima é provisório. -->

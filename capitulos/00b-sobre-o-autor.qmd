@@ -1,9 +1,0 @@
-# Sobre o autor {.unnumbered}
-
-::: {.sobre-autor}
-
-![](foto-justus.jpg){.foto-autor fig-alt="Foto de Marcelo Justus"}
-
-**[Marcelo Justus](https://www.marcelojustus.com/){target="_blank"}** é economista. Doutor em Economia Aplicada pela USP. Pós-Doutorado (modalidade *Visiting Scientist*) na Harvard University. Livre Docente em Economia pela Unicamp. Professor Associado do Instituto de Economia, Unicamp, onde leciona estatística e econometria na graduação, extensão e pós-graduação. Professor dos Programas de Pós-Graduação em Economia (IE/Unicamp), Desenvolvimento Econômico (IE/Unicamp) e Economia Aplicada (Esalq/USP). Pesquisador do Centro de Estudos em Economia Aplicada, Agrícola e do Meio Ambiente (CEA, IE/Unicamp).
-
-:::

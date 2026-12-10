@@ -1,9 +1,0 @@
-# Declaração de uso de inteligência artificial generativa {.unnumbered}
-
-Os códigos em R utilizados neste material foram elaborados a partir de exemplos de livros de Estatística e Econometria com R e de adaptações aos objetivos didáticos da disciplina.
-
-Na preparação deste material, utilizei o ChatGPT, da OpenAI, em versões posteriores à 5.2, como ferramenta de apoio à implementação, organização e aprimoramento dos códigos em R, sobretudo nos exercícios de simulação, e à revisão gramatical e estrutural do texto, buscando maior clareza e objetividade na exposição.
-
-A elaboração intelectual, a seleção dos conteúdos, a construção dos exercícios, a validação dos códigos e a interpretação dos resultados são de minha inteira responsabilidade. Todos os códigos, resultados e textos produzidos com o auxílio da ferramenta foram criteriosamente revisados.
-
-Esta declaração segue as diretrizes da Unicamp sobre o uso ético, transparente, responsável e seguro da inteligência artificial generativa em atividades acadêmicas.

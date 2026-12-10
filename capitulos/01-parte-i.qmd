@@ -1,9 +1,0 @@
-# Parte I — A natureza da econometria e dos dados {.unnumbered}
-
-A Parte I estabelece a base conceitual da apostila. Antes de discutir técnicas de estimação, é necessário compreender o que a econometria procura fazer, que tipo de evidência os dados podem fornecer e quais condições são necessárias para sustentar uma interpretação causal. O ponto de partida, portanto, não é a escolha de um método, mas a formulação da pergunta empírica e a compreensão do processo que gerou os dados. Essa orientação acompanha a abordagem adotada ao longo de toda a apostila.
-
-A Parte I está organizada em seis capítulos. O Capítulo 1, Introdução, apresenta a perspectiva geral da disciplina. O Capítulo 2, A natureza da econometria, discute seus objetivos, a passagem da teoria para o modelo empírico e a distinção entre modelos econômicos, matemáticos, estatísticos e econométricos. O Capítulo 3, Correlação versus causalidade: o grande desafio da econometria, introduz o princípio ceteris paribus e mostra por que associação estatística, por si só, não identifica relações de causa e efeito.
-
-O Capítulo 4, A natureza dos dados, apresenta as principais estruturas utilizadas em econometria, incluindo cortes transversais, séries temporais, dados longitudinais, microdados e dados agregados. O Capítulo 5, As quatro perguntas fundamentais da economia aplicada, organiza a investigação empírica em torno da relação de interesse, do experimento ideal, da estratégia de identificação e do modo de inferência. Finalmente, o Capítulo 6, O papel do econometrista e a ética do trabalho empírico, enfatiza que reconhecer limitações, explicitar hipóteses e não atribuir aos resultados uma interpretação que o desenho não sustenta são partes constitutivas do trabalho econométrico.
-
-Assim, a Parte I fornece a estrutura conceitual que orientará todas as etapas seguintes: pergunta, dados, identificação, estimação, inferência e interpretação.
