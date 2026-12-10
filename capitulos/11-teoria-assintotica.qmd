@@ -1,0 +1,727 @@
+# Teoria Assintótica Aplicada à Econometria
+
+**Pacotes utilizados neste capítulo.** As simulações e os gráficos usam apenas o `tidyverse` (que reúne, entre outros, `ggplot2`, `dplyr` e `tibble`), carregado no bloco abaixo.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Mostrar pacotes utilizados neste capítulo"
+
+pacotes <- c("tidyverse")
+
+for (pacote in pacotes) {
+  if (!requireNamespace(pacote, quietly = TRUE)) {
+    install.packages(pacote, dependencies = TRUE)
+  }
+  library(pacote, character.only = TRUE)
+}
+```
+
+Há duas abordagens para caracterizar as distribuições amostrais: a abordagem exata (ou distribuição de amostra finita) e a abordagem aproximada (ou distribuição assintótica). Na primeira, raramente possível na prática, busca-se derivar a distribuição amostral para qualquer tamanho de amostra 𝑛. Mas essa abordagem só é possível quando se conhece a distribuição populacional da variável aleatória analisada. Por exemplo, se
+
+$$
+X \sim \mathcal{N}(\mu,\sigma^2)
+$$
+
+então,
+
+$$
+\bar X \sim \mathcal{N}\left(\mu,\frac{\sigma^2}{n}\right)
+$$
+
+Na prática, porém, quase sempre se lança mão da teoria assintótica para uma abordagem aproximada. Os dois teoremas fundamentais para a abordagem assintótica são a Lei dos grandes números (LGN) e o Teorema do limite central (TLC).
+
+## Lei dos Grandes Números (LGN)
+
+Seja $X_1, X_2, \ldots, X_n$ uma sequência de variáveis aleatórias iid, com $E(X_i) = \mu$ e $\operatorname{Var}(X_i) = \sigma^2 < \infty$. Então, a média amostral é
+
+$$
+\bar{X}_{n} = \frac{1}{n}\sum_{i=1}^{n} X_i.
+$$
+
+converge em probabilidade para $\mu$:
+
+$$
+\bar{X}_n \xrightarrow{p} \mu
+\qquad \text{quando } n \to \infty.
+$$
+
+Portanto, a média amostral **converge em probabilidade** para a média populacional. Isso significa que, quanto maior o tamanho da amostra, mais a média amostral se aproxima da média populacional.
+
+Geramos 10.000 observações de uma v.a. com distribuição exponencial e média populacional igual a 1. Após, estimamos médias amostrais com $n = 1, 2, \ldots, 10.000$. Queremos visualizar a convergência esperada ao valor verdadeiro, conforme prevê a LGN.
+
+Espera-se observar que a média amostral se aproxime da média populacional à medida que o tamanho da amostra aumenta.
+
+```{r}
+set.seed(2025)
+
+# Simulação da população
+
+x <- rexp(10000, rate = 1)
+
+# Média amostral cumulativa
+
+df<-tibble(
+  n = seq_along(x),
+  media_amostral = cumsum(x) / n,
+  media_populacional = 1
+)
+
+#Gráfico
+
+ggplot(df, aes(x = n)) +
+geom_line(aes(y = media_amostral, color= "Média amostral")) +
+geom_hline(aes(yintercept= 1, color= "Média populacional")) +
+scale_color_manual(
+  name= NULL,
+  values= c("Média amostral" = "blue","Média populacional" = "red")
+) +
+labs(
+  title= "Convergência da média amostral para a média\npopulacional (Exponencial com média = 1)",
+  x = "Tamanho amostral (n)",
+  y = expression(bar(X))
+) +
+theme_minimal()+
+theme(legend.position= "top")
+```
+
+A simulação revela o comportamento assintótico teórico previsto pela LGN. Observa-se claramente que a média amostral $\bar{X}_n$ (linha azul) converge para a média populacional (linha vermelha) à medida que o tamanho da amostra $n$ aumenta. 
+
+É importante destacar que a convergência assintótica constitui a base da propriedade de consistência dos estimadores baseados em médias amostrais, como os estimadores de mínimos quadrados ordinários e outros amplamente aplicados na econometria.
+
+Agora, consideramos uma variável aleatória $X_i \sim \operatorname{Bernoulli}(p)$, com $E(X_i) = p = 0,5$ e $\operatorname{Var}(X_i) = p(1-p) = 0,25$. Simularemos o lançamento de uma moeda justa (isto é, sem viés) $n$ vezes. Definimos $X_i = 1$ se o resultado do $i$-ésimo lançamento for “cara”, e $X_i = 0$ caso contrário (ou seja, cara = 1, coroa = 0).
+
+Ao lançar a moeda repetidamente, estamos gerando variáveis aleatórias Bernoulli independentes e identicamente distribuídas. Observe-se que, para cada $n$, a soma $S_n$ constitui uma sequência de variáveis aleatórias com distribuição Binomial $(n,p)$. A soma desses lançamentos é dada por
+
+$$
+S_n = \sum_{i=1}^{n} X_i \sim \operatorname{Binomial}(n,p)
+$$
+
+ou seja, tem média $E(S_n) = np$ e variância $\operatorname{Var}(S_n) = np(1-p)$. A cada nova tentativa (lançamento), a proporção de caras observadas (que é uma média amostral) é obtida fazendo:
+
+$$
+\bar{X}_n = \frac{S_n}{n} = \frac{1}{n}\sum_{i=1}^{n}X_i.
+$$
+
+Apoiados na LGN, esperamos que
+
+$$
+\bar{X}_n \xrightarrow{p} p
+\qquad \text{quando } n \to \infty.
+$$
+
+ou seja, a média amostral converge, em probabilidade, para o valor verdadeiro de $𝑝$ à medida que o número de lançamentos cresce.
+
+```{r}
+set.seed(2025) # reprodutibilidade
+
+# Simulação dos lançamentos
+
+N <- 10000
+lancamentos <- sample(c(0, 1), size = N, replace = TRUE)
+
+# Proporção acumulada de caras
+
+df <- tibble(
+  n = seq_len(N),
+  Rn = cumsum(lancamentos) / n
+)
+
+# Gráfico
+
+ggplot(df, aes(x = n)) +
+  geom_line(aes(y = Rn, color = "Proporção acumulada")) +
+  geom_hline(aes(yintercept = 0.5, color = "Valor esperado (p = 0.5)")) +
+  scale_color_manual(
+    name = NULL,
+    values = c("Proporção acumulada" = "blue", "Valor esperado (p = 0.5)" = "red")
+  ) +
+  labs(
+    title = "Convergência da proporção de caras em lançamentos de uma \nmoeda justa",
+    x = "Número de lançamentos (n)",
+    y = expression(R[n])
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+## Teorema do Limite Central (TLC)
+
+Quando o tamanho da amostra aumenta, independentemente da distribuição dos dados da população, a distribuição amostral de $\bar{X}$ aproxima-se cada vez mais de uma distribuição Normal. Esse resultado, fundamental na análise econométrica, é conhecido como o Teorema do Limite Central (TLC).
+
+Para amostras aleatórias simples $(X_1,\ldots,X_n)$ extraídas de uma mesma população, caracterizada por média $\mu$ e variância finita $\sigma^2$ (isto é, $\sigma^2 < \infty$), a distribuição amostral da média $\bar{X}$ aproxima-se, para $n$ suficientemente grande, de uma distribuição Normal com média $\mu$ e variância $\sigma^2/n$.
+
+Abreviadamente,
+
+$$
+\bar{X} \sim \mathcal{N}\left(\mu,\frac{\sigma^2}{n}\right)
+\qquad \text{para } n \to \infty.
+$$
+
+Também podemos apresentar o TLC por meio de uma v.a. $𝑋$ padronizada, que converge
+em distribuição para uma Normal Padrão, dada por
+
+$$
+Z = \frac{\bar{X}-\mu}{\sigma/\sqrt{n}}
+\xrightarrow{d}
+\mathcal{N}(0,1)
+$$
+
+De forma equivalente, temos que
+
+$$
+Z = \frac{\sqrt{n}\left(\bar{X}-\mu\right)}{\sigma}
+\xrightarrow{d}
+\mathcal{N}(0,1)
+$$
+
+Isso significa que a média amostral padronizada converge em distribuição para uma Normal Padrão à medida que $𝑛 → ∞$.
+
+Considere agora a variável aleatória definida por $e = \bar{X} - \mu$, chamada de erro amostral da média. Pelo TLC, a distribuição de $e$ aproxima-se de uma Normal com média zero e variância $\sigma^2/n$, tal que
+
+$$
+\frac{\sqrt{n}\,e}{\sigma}
+\xrightarrow{d}
+\mathcal{N}(0,1)
+$$
+
+Esses corolários, que essencialmente são desdobramentos do TLC, constituem a base da aplicação dos testes de hipóteses e da construção de intervalos de confiança para parâmetros de modelos econométricos.
+
+Em resumo, o TLC afirma que a distribuição de $\bar{X}$ aproxima-se da Normal à medida que o tamanho da amostra cresce, de modo que $\bar{X}$ converge em distribuição quando $n$ tende ao infinito.
+
+Destaca-se que, se a variável aleatória segue uma distribuição Normal na população, então $\bar{X}$ seguirá uma distribuição Normal exata, pois a combinação linear de variáveis aleatórias independentes com distribuição Normal também possui distribuição Normal. Quando a população tem distribuição Normal, a convergência da média amostral ocorre rapidamente.
+
+Por outro lado, se os dados populacionais se afastam muito da normalidade, a convergência tende a ser mais lenta. Na maioria das aplicações práticas, amostras com pelo menos 50 observações já produzem boas aproximações pela distribuição Normal.
+
+Sabemos que uma v.a. $X_i \sim \operatorname{Bernoulli}(p)$ tem $E(\bar{X}) = p$ e $\operatorname{Var}(\bar{X}) = \frac{p(1-p)}{n}$. Logo, pelo TLC,
+
+$$
+\frac{\bar{X}-p}{\sqrt{p(1-p)}}
+\xrightarrow{d}
+\mathcal{N}(0,1).
+$$
+
+Vamos simular a média amostral padronizada de uma variável Bernoulli, com parâmetro $p = 0,5$, para seis tamanhos crescentes de amostra: $n = 10, 20, 30, 40, 50, 100$. 
+
+O objetivo aqui é comparar a densidade empírica das médias amostrais padronizadas com a densidade da Normal Padrão, de modo a visualizar graficamente a aproximação prevista pelo TLC.
+
+```{r}
+set.seed(2025) # reprodutibilidade
+
+# Parâmetros
+reps <- 10000
+sample_sizes <- c(10, 20, 30, 40, 50, 100)
+p <- 0.5
+sigma <- sqrt(p * (1 - p))
+
+# Lista para armazenar os resultados
+resultados_lista <- vector("list", length(sample_sizes))
+
+# Simulação das médias padronizadas
+for (j in seq_along(sample_sizes)) {
+  
+  n <- sample_sizes[j]
+  
+  # Geração das médias amostrais
+  medias <- replicate(
+    reps,
+    mean(rbinom(n, size = 1, prob = p))
+  )
+  
+  # Padronização
+  z <- sqrt(n) * (medias - p) / sigma
+  
+  # Armazenamento
+  resultados_lista[[j]] <- data.frame(
+    z = z,
+    n = factor(
+      n,
+      levels = sample_sizes,
+      labels = paste0("n = ", sample_sizes)
+    )
+  )
+}
+
+# Combinação dos resultados
+resultados <- do.call(
+  rbind,
+  resultados_lista
+)
+
+# Densidades de probabilidade
+ggplot(resultados, aes(x = z)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 40,
+    fill = "lightgoldenrod1",
+    color = "gray40"
+  ) +
+  stat_function(
+    fun = dnorm,
+    args = list(mean = 0, sd = 1),
+    color = "red",
+    linewidth = 0.9,
+    linetype = "dashed"
+  ) +
+  facet_wrap(~n, ncol = 3) +
+  labs(
+    title = "Distribuição assintótica da média amostral padronizada de uma v.a. Bernoulli",
+    x = NULL,
+    y = "Densidade"
+  ) +
+  theme_minimal()
+```
+
+Conforme previsto pelo TLC, observamos que a distribuição da média amostral padronizada $Z_n$ da variável Bernoulli aproxima-se, cada vez mais, da distribuição Normal Padrão $\mathcal{N}(0,1)$ à medida que o tamanho da amostra $n$ cresce. 
+
+Note que a aproximação já ocorre mesmo com amostras pequenas e torna-se visualmente quase perfeita a partir de uma amostra de tamanho $n = 50$. Isso confirma, empiricamente, a validade do TLC.
+
+Esse importante teorema da estatística justifica o uso da distribuição Normal como base para a inferência estatística, mesmo quando a variável original tem outra distribuição de probabilidade, desde que a amostra utilizada na estimação do parâmetro seja suficientemente grande.
+
+## Aplicações em Econometria
+
+**Consistência dos estimadores**
+
+Seja a função populacional do modelo clássico de regressão linear (MCRL) dada por
+
+$$
+Y = \beta_0 + \beta_1 X_1 + \cdots + \beta_j X_j + u,
+\qquad
+u \sim \mathcal{N}(0,\sigma^2)\ \text{iid}.
+$$
+
+Os estimadores de MQO para $\hat{\beta}_j$ ($j = 1,2,\ldots,k$) são funções de médias amostrais. Logo, sob algumas hipóteses do MCRL, a LGN afirma que
+
+$$
+\hat{\beta}_j \xrightarrow{p} \beta_j
+$$
+
+Ou seja, o estimador converge em probabilidade para o valor verdadeiro do parâmetro à
+medida que 𝑛 tende ao infinito.
+
+**Normalidade assintótica**
+
+Sob algumas hipóteses do MCRL, O TLC garante que
+
+$$
+\sqrt{n}\left(\hat{\beta}_j-\beta_j\right)
+\xrightarrow{d}
+\mathcal{N}\left(0,\sigma^2_{\hat{\beta}_j}\right)
+$$
+
+o que é a base da aplicação de testes de hipótese e construção de intervalos de confiança para os parâmetros, pressupondo que o estimador segue uma distribuição Normal aproximada.
+
+**Prática com R: estimação e inferência sobre parâmetros de um modelo de regressão
+linear**
+
+Considere a seguinte função de regressão linear populacional:
+
+$$
+Y = \beta_0 + \beta_1 X + u
+$$
+
+em que a variável $X$ segue uma distribuição Uniforme com média 0 e desvio padrão 20. Suponha que $u$ tenha distribuição Normal com média zero e desvio padrão igual a 2. Suponha uma situação em que conhecemos os verdadeiros parâmetros do modelo: $\beta_0 = -2$ e $\beta_1 = 3,5$.
+
+Com base no conhecimento das distribuições e dos parâmetros, simularemos 10.000 observações da população de $X$ e $Y$. Em seguida, utilizaremos os estimadores de MQO, $\hat{\beta}_0$ e $\hat{\beta}_1$, para estimar os parâmetros $\beta_0$ e $\beta_1$ da função de regressão populacional.
+
+O objetivo é comparar as estimativas de MQO obtidas pelos estimadores com os verdadeiros parâmetros populacionais. Observe-se que, nesta simulação, conhecemos os parâmetros. Na prática econométrica, eles são desconhecidos, e o nosso principal objetivo é estimá-los com robustez.
+
+```{r}
+set.seed(2025)
+
+# Parâmetros
+
+n <- 10000
+beta_0 <--2
+beta_1 <- 3.5
+
+# Simulação dos dados da população
+
+x <- runif(n, 0, 20)
+y <- beta_0 + beta_1 * x + rnorm(n, 0, 2)
+
+# Análise de regressão linear
+
+modelo <- lm(y ~ x) # Estimação por MQO
+summary(modelo) # principais resultados da regressão
+confint(modelo, level = 0.99) # IC(99%)
+```
+
+Observe que o estimador de MQO estimou com boa precisão os verdadeiros parâmetros do modelo, com intercepto e inclinação, respectivamente, iguais a $-2$ e $3,5$. Note que os intervalos de confiança são estreitos, refletindo a precisão e a acurácia dos estimadores, o que era esperado, pois conhecemos a função de regressão populacional utilizada para especificar a função de regressão amostral.
+
+Em outras palavras, não há erro de especificação, seja funcional ou relacionado às variáveis, no modelo populacional. A seguir, construímos a curva de densidade empírica dos erros com base nos resíduos da regressão. Como se observa, a hipótese de normalidade dos erros é sustentada, o que também era esperado, dado que simulamos erros com distribuição Normal exata.
+
+```{r}
+# Densidade empírica dos resíduos e curva normal teórica
+ggplot(data = tibble(residuos = resid(modelo)), aes(x = residuos)) +
+  geom_density(aes(color = "Densidade empírica"), fill = "skyblue", alpha = 0.6) +
+  stat_function(
+    fun = dnorm,
+    args = list(mean = 0, sd = 2),
+    aes(color = "Curva Normal teórica"),
+    linetype = "dashed",
+    linewidth = 1.2
+  ) +
+  scale_color_manual(
+    name = NULL,
+    values = c("Densidade empírica" = "blue", "Curva Normal teórica" = "red")
+  ) +
+  labs(
+    title = "Densidade dos resíduos vs. curva Normal teórica N(0, 2²)",
+    x = "Resíduos do modelo",
+    y = "Densidade"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+É importante destacar que a normalidade assintótica dos estimadores de MQO, ou seja
+que
+
+$$
+\hat{\beta}_j \approx \mathcal{N}\left(\beta_j,\operatorname{Var}(\hat{\beta}_j)\right)
+$$
+
+Em grandes amostras, esse resultado não depende da suposição de que os erros têm distribuição Normal. Pelo TLC, a distribuição dos estimadores aproxima-se assintoticamente da Normal, ou seja, converge em distribuição para uma Normal quando $n$ é suficientemente grande.
+
+A hipótese de que os erros do modelo de regressão linear seguem uma distribuição Normal é necessária apenas para fundamentar a distribuição exata dos estimadores em amostras pequenas, mas não é necessária para a inferência assintótica. Na prática, pelo TLC, os estimadores de MQO convergem em distribuição para uma Normal mesmo quando os erros não seguem uma distribuição Normal.
+
+No caso desta simulação, em que os erros foram gerados com distribuição Normal, espera-se observar que, sob algumas hipóteses (que serão discutidas mais adiante neste curso), os estimadores de MQO seguem uma distribuição aproximadamente Normal.
+
+Podemos verificar esse resultado, esperado com base no TLC, construindo as curvas de densidade de probabilidade dos estimadores $\hat{\beta}_0$ e $\hat{\beta}_1$.
+
+```{r}
+set.seed(2025) # reprodutibilidade
+
+# Parâmetros da população
+
+N <- 10000
+
+x <- runif(N, 0, 20)
+u <- rnorm(N, sd = 10) # erro com distribuição Normal
+y <- -2 + 3.5 * x + u
+
+pop <- tibble(
+  x = x,
+  y = y,
+  u = u
+)
+
+# Parâmetros da simulação
+
+n <- 100
+reps <- 1000
+
+# Variância teórica dos estimadores
+
+x_mean <- mean(x)
+x_var <- var(x)
+
+H <- 1 - x_mean / mean(x^2) * x
+
+var_b0 <- var(H * u) / (n * mean(H^2)^2)
+
+var_b1 <- var((x - x_mean) * u) / (n * x_var^2)
+
+# Vetores para armazenar os estimadores
+
+beta0 <- numeric(reps)
+beta1 <- numeric(reps)
+
+# Simulação de 1000 amostras de tamanho n
+
+for (i in 1:reps) {
+  
+  amostra <- dplyr::slice_sample(pop, n = n)
+  
+  modelo <- lm(y ~ x, data = amostra)
+  
+  coefs <- coef(modelo)
+  
+  beta0[i] <- coefs[1]
+  beta1[i] <- coefs[2]
+}
+
+# Dados das simulações
+
+resultados <- tibble(
+  beta0 = beta0,
+  beta1 = beta1
+)
+
+# Densidade empírica de beta_0
+
+b0 <- ggplot(resultados, aes(x = beta0)) +
+  
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 50,
+    fill = "lightblue",
+    color = "white"
+  ) +
+  
+  stat_function(
+    fun = dnorm,
+    args = list(
+      mean = -2,
+      sd = sqrt(var_b0)
+    ),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
+  
+  labs(
+    title = expression(
+      paste("Distribuição empírica de ", hat(beta)[0])
+    ),
+    x = expression(hat(beta)[0]),
+    y = "Densidade"
+  ) +
+  
+  theme_minimal()
+
+# Densidade empírica de beta_1
+
+b1 <- ggplot(resultados, aes(x = beta1)) +
+  
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 50,
+    fill = "lightgreen",
+    color = "white"
+  ) +
+  
+  stat_function(
+    fun = dnorm,
+    args = list(
+      mean = 3.5,
+      sd = sqrt(var_b1)
+    ),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
+  
+  labs(
+    title = expression(
+      paste("Distribuição empírica de ", hat(beta)[1])
+    ),
+    x = expression(hat(beta)[1]),
+    y = "Densidade"
+  ) +
+  
+  theme_minimal()
+
+# Exibição conjunta
+
+grid.arrange(
+  b0,
+  b1,
+  ncol = 2
+)
+```
+
+Também podemos simular amostras de tamanhos diferentes extraídas da mesma população para observar empiricamente a propriedade de consistência dos estimadores de MQO.
+
+Vale destacar que, nesta simulação, garantimos que o estimador de MQO é não viesado, pois o modelo foi corretamente especificado, correspondendo exatamente à função de regressão populacional. Assim, a hipótese fundamental do MCRL é satisfeita, isto é, $E(u \mid X) = 0$ (média condicional do erro é zero).
+
+Esperamos observar que $E(\hat{\beta}_1) = \beta_1 = 3,5$ para qualquer tamanho de $n$ suficientemente grande. Ainda, pela LGN esperamos observar que a variância de $\hat{\beta}_j$ diminui à medida que $n$ cresce, ou seja, que a distribuição de $\hat{\beta}_j$ se concentre cada vez mais próxima de $\beta_1$.
+
+```{r}
+set.seed(2025) # reprodutibilidade
+
+# População
+
+N <- 10000
+
+x <- runif(N, 0, 20)
+u <- rnorm(N, sd = 10)
+y <- -2 + 3.5 * x + u
+
+pop <- tibble(
+  x = x,
+  y = y
+)
+
+# Parâmetros da simulação
+
+reps <- 1000
+tamanhos <- c(100, 250, 1000, 3000)
+
+# Função para simular beta_1
+
+beta1 <- function(n) {
+  
+  resultados <- numeric(reps)
+  
+  for (i in 1:reps) {
+    
+    amostra <- dplyr::slice_sample(pop, n = n)
+    
+    modelo <- lm(y ~ x, data = amostra)
+    
+    resultados[i] <- coef(modelo)[2]
+  }
+  
+  return(resultados)
+}
+
+# Lista para armazenar os resultados
+
+lista_resultados <- vector("list", length(tamanhos))
+
+# Simulações para todos os tamanhos de amostra
+
+for (j in seq_along(tamanhos)) {
+  
+  n <- tamanhos[j]
+  
+  lista_resultados[[j]] <- tibble(
+    beta1 = beta1(n),
+    n = factor(
+      paste0("n = ", n),
+      levels = paste0("n = ", tamanhos)
+    )
+  )
+}
+
+# Combinação dos resultados
+
+resultados <- do.call(
+  rbind,
+  lista_resultados
+)
+
+# Distribuições empíricas
+
+ggplot(resultados, aes(x = beta1)) +
+  
+  geom_density(
+    fill = "lightblue",
+    alpha = 0.4,
+    color = "blue"
+  ) +
+  
+  geom_vline(
+    xintercept = 3.5,
+    color = "red",
+    linetype = "dashed"
+  ) +
+  
+  facet_wrap(
+    ~n,
+    ncol = 2
+  ) +
+  
+  labs(
+    title = expression(
+      paste(
+        "Consistência de ",
+        hat(beta)[1],
+        ": convergência em probabilidade para ",
+        beta[1]
+      )
+    ),
+    x = expression(hat(beta)[1]),
+    y = "Densidade"
+  ) +
+  
+  theme_minimal()
+```
+
+Agora, vamos verificar se o TLC, quando aplicado aos estimadores, tem sustentação empírica mesmo quando os erros do modelo não seguem uma distribuição Normal. Queremos observar se a distribuição de $\hat{\beta}_j$, de fato, converge para a distribuição Normal à medida que o tamanho da amostra aumenta, mesmo na presença de erros com outro tipo de distribuição de probabilidade.
+
+Simularemos repetidamente o estimador $\hat{\beta}_1$ de um modelo de regressão linear simples em que os erros $u$ seguem uma distribuição exponencial, isto é, não Normal. Especificamente, estimaremos 10.000 vezes o modelo de regressão $Y = \beta_0 + \beta_1X + u$ com erros $u \sim \operatorname{Exponencial}(\lambda = 1)$, e amostras de tamanho $n = 100$.
+
+Espera-se observar que, conforme previsto pela teoria assintótica, a distribuição do estimador de MQO $\hat{\beta}_1$ se aproxima da Normal à medida que o tamanho da amostra cresce, mesmo com erros com outro tipo de distribuição.
+
+```{r}
+set.seed(2025) # reprodutibilidade
+
+# Parâmetros da simulação
+
+reps <- 10000
+n <- 100
+beta_0 <- 2
+beta_1 <- 3.5
+
+# Vetor para armazenar as estimativas de beta_1
+
+betas <- numeric(reps)
+
+# Simulação
+
+for (i in 1:reps) {
+  
+  # Geração da variável explicativa
+  x <- runif(n, 0, 10)
+  
+  # Geração dos erros com distribuição Exponencial
+  u <- rexp(n, rate = 1)
+  
+  # Geração da variável dependente
+  y <- beta_0 + beta_1 * x + u
+  
+  # Estimação do modelo por MQO
+  modelo <- lm(y ~ x)
+  
+  # Armazenamento da estimativa de beta_1
+  betas[i] <- coef(modelo)[2]
+}
+
+# Dados e parâmetros empíricos
+dados_betas <- data.frame(beta = betas)
+
+media <- mean(betas)
+desvio <- sd(betas)
+
+# Gráfico da densidade empírica e da Normal teórica
+
+ggplot(dados_betas, aes(x = beta)) +
+  
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 50,
+    fill = "lightgreen",
+    color = "white"
+  ) +
+  
+  geom_density(
+    aes(color = "Densidade empírica"),
+    linewidth = 0.9
+  ) +
+  
+  stat_function(
+    fun = dnorm,
+    args = list(mean = media, sd = desvio),
+    aes(color = "Normal teórica"),
+    linewidth = 1.2,
+    linetype = "dashed"
+  ) +
+  
+  scale_color_manual(
+    name = NULL,
+    values = c(
+      "Densidade empírica" = "blue",
+      "Normal teórica" = "red"
+    )
+  ) +
+  
+  labs(
+    title = expression(
+      paste(
+        "Distribuição empírica de ",
+        hat(beta)[1],
+        " com erros com distribuição Exponencial"
+      )
+    ),
+    x = expression(hat(beta)[1]),
+    y = "Densidade"
+  ) +
+  
+  theme_minimal() +
+  
+  theme(
+    legend.position = "top"
+  )
+```

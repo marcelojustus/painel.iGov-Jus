@@ -1,0 +1,115 @@
+---
+project:
+  type: default
+title: "Princípios de Econometria"
+pagetitle: "Princípios de Econometria — Marcelo Justus"
+subtitle: "Versão 3.0"
+author: "Prof. Marcelo Justus — Instituto de Economia, UNICAMP"
+date: "2026-05-30"
+lang: pt
+bibliography: referencias.bib
+resources:
+  - googleea17ba22613b5439.html
+  - sitemap.xml
+  - capa.png
+csl: apa.csl
+link-citations: true
+nocite: |
+  @angrist2009mostly, @gujarati2006econometria, @hanck2018econometrics,
+  @hoffmann2006regressao, @kerns2018probability, @kleiber2008applied,
+  @maia2017econometria, @vasconcellos2000manual
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-location: left
+    number-sections: true
+    css: styles.css
+    embed-resources: true
+    include-in-header:
+      text: |
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon\_names=search" rel="stylesheet">
+        <meta name="description" content="Livro digital gratuito de Marcelo Justus (IE/Unicamp) sobre estatística e econometria aplicada, com práticas em R: distribuições, estimação, inferência, causalidade, regressão e variáveis instrumentais.">
+        <meta name="author" content="Marcelo Justus">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+        <link rel="canonical" href="https://marcelojustus.github.io/livro-econometria/" data-external="1">
+        <meta property="og:type" content="book">
+        <meta property="og:locale" content="pt_BR">
+        <meta property="og:site_name" content="Princípios de Econometria">
+        <meta property="og:title" content="Princípios de Econometria — Marcelo Justus">
+        <meta property="og:description" content="Livro digital gratuito de Marcelo Justus (IE/Unicamp) sobre estatística e econometria aplicada, com práticas em R: distribuições, estimação, inferência, causalidade, regressão e variáveis instrumentais.">
+        <meta property="og:url" content="https://marcelojustus.github.io/livro-econometria/">
+        <meta property="og:image" content="https://marcelojustus.github.io/livro-econometria/capa.png">
+        <meta name="twitter:card" content="summary_large_image">
+        <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "Book", "name": "Princípios de Econometria", "bookEdition": "Versão 3.0", "inLanguage": "pt-BR", "url": "https://marcelojustus.github.io/livro-econometria/", "image": "https://marcelojustus.github.io/livro-econometria/capa.png", "description": "Livro digital gratuito de Marcelo Justus (IE/Unicamp) sobre estatística e econometria aplicada, com práticas em R: distribuições, estimação, inferência, causalidade, regressão e variáveis instrumentais.", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Marcelo Justus", "url": "https://www.marcelojustus.com/", "affiliation": {"@type": "Organization", "name": "Instituto de Economia, Universidade Estadual de Campinas (Unicamp)"}}}
+        </script>
+        <script src="leitura.js"></script>
+        <script src="anotacoes.js"></script>
+execute:
+  warning: false
+  message: false
+---
+
+<nav id="meu-header">
+  <button id="botao-leitura">
+    📖 Modo de leitura
+  </button>
+
+  <div class="header-titulo">
+  </div>
+
+  <button id="botao-pdf" type="button" title="Gerar um PDF do livro completo">
+    Baixar PDF
+  </button>
+
+</nav>
+
+{{< include capitulos/00a-capa.qmd >}}
+
+{{< include capitulos/00b-sobre-o-autor.qmd >}}
+
+{{< include capitulos/00-apresentacao.qmd >}}
+
+{{< include capitulos/01-parte-i.qmd >}}
+
+{{< include capitulos/02-introducao.qmd >}}
+
+{{< include capitulos/03-a-natureza-da-econometria.qmd >}}
+
+{{< include capitulos/04-correlacao-versus-causalidade.qmd >}}
+
+{{< include capitulos/05-a-natureza-dos-dados.qmd >}}
+
+{{< include capitulos/06-quatro-perguntas-fundamentais.qmd >}}
+
+{{< include capitulos/07-papel-do-econometrista-e-etica.qmd >}}
+
+{{< include capitulos/08-parte-ii.qmd >}}
+
+{{< include capitulos/09-distribuicoes-de-probabilidade.qmd >}}
+
+{{< include capitulos/10-estimacao-de-parametros.qmd >}}
+
+{{< include capitulos/11-teoria-assintotica.qmd >}}
+
+{{< include capitulos/12-inferencia-estatistica.qmd >}}
+
+{{< include capitulos/13-parte-iii.qmd >}}
+
+{{< include capitulos/14-experimento-ideal.qmd >}}
+
+{{< include capitulos/15-fundamentos-da-regressao.qmd >}}
+
+{{< include capitulos/15b-analise-regressao-pnadc.qmd >}}
+
+{{< include capitulos/16-parte-iv.qmd >}}
+
+{{< include capitulos/17-variaveis-instrumentais.qmd >}}
+
+{{< include capitulos/19-declaracao-ia.qmd >}}
+
+{{< include capitulos/18-bibliografia.qmd >}}
+
+{{< include capitulos/20-podcast.qmd >}}

@@ -1,0 +1,1714 @@
+/* =========================================================
+   TÍTULO CENTRALIZADO NO HEADER
+   ========================================================= */
+
+.header-titulo {
+  position: absolute;
+
+  left: 50%;
+  transform: translateX(-50%);
+
+  max-width: 60%;
+
+  color: #111111;
+
+  font-size: 1rem;
+  font-weight: 700;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .header-titulo {
+    display: none;
+  }
+}
+
+/* =========================================================
+   HEADER — sempre full width, por cima de tudo
+   ========================================================= */
+
+#meu-header {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  width: 100vw;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 0 12px;
+
+  box-sizing: border-box;
+
+  background: white;
+
+  border-bottom: 1px solid #ddd;
+
+  z-index: 10000;
+}
+
+/* =========================================================
+   GRUPO DA DIREITA NO HEADER (somente logos)
+   ========================================================= */
+
+.header-direita {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  margin-left: auto;
+  padding-right: 16px;
+}
+
+.logo-institucional {
+  height: 32px;
+  width: auto;
+
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .logo-institucional {
+    height: 24px;
+  }
+
+  .header-direita {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-institucional {
+    display: none;
+  }
+}
+
+/* =========================================================
+   BOTÃO MODO LEITURA
+   ========================================================= */
+
+#botao-leitura {
+  display: inline-flex;
+
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 16px;
+
+  border: 1px solid #111111;
+  border-radius: 8px;
+
+  background: white;
+
+  color: #111111;
+
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+#botao-leitura:hover {
+  background-color: #111111;
+
+  color: white;
+
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+
+#botao-leitura:active {
+  transform: scale(0.97);
+}
+
+
+#botao-leitura svg {
+  width: 18px;
+  height: 18px;
+}
+
+
+/* =========================================================
+   ÍNDICE LATERAL ESQUERDO
+   ========================================================= */
+
+#quarto-sidebar-toc-left {
+  position: fixed !important;
+
+  top: 48px !important;
+  left: 0 !important;
+
+  width: 280px !important;
+  height: calc(100vh - 48px) !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  box-sizing: border-box !important;
+
+  background-color: #111111 !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  z-index: 9999 !important;
+}
+
+
+/* =========================================================
+   #TOC — NÃO FIXAR
+   ========================================================= */
+
+#quarto-sidebar-toc-left #TOC {
+  position: relative !important;
+
+  top: auto !important;
+  left: auto !important;
+
+  width: 100% !important;
+  height: auto !important;
+
+  margin: 0 !important;
+
+  padding: 0 12px 20px 12px !important;
+
+  box-sizing: border-box !important;
+
+  background-color: #111111 !important;
+
+  overflow: visible !important;
+}
+
+
+/* =========================================================
+   COR DOS TEXTOS DO ÍNDICE
+   ========================================================= */
+
+#quarto-sidebar-toc-left,
+#quarto-sidebar-toc-left a,
+#quarto-sidebar-toc-left .nav-link,
+#quarto-sidebar-toc-left h2 {
+  color: white !important;
+}
+
+
+/* =========================================================
+   TÍTULO DO ÍNDICE
+   ========================================================= */
+
+#quarto-sidebar-toc-left #toc-title {
+  color: white !important;
+
+  margin-top: 8px !important;
+  margin-bottom: 10px !important;
+}
+
+
+/* =========================================================
+   NÚMEROS DO ÍNDICE
+   ========================================================= */
+
+#quarto-sidebar-toc-left .toc-section-number,
+#quarto-sidebar-toc-left a .toc-section-number,
+#quarto-sidebar-toc-left .nav-link .toc-section-number {
+  color: #ffffff !important;
+
+  opacity: 1 !important;
+}
+
+
+/* =========================================================
+   LINKS INATIVOS
+   ========================================================= */
+
+#quarto-sidebar-toc-left .nav-link:not(.active),
+#quarto-sidebar-toc-left .nav-link:not(.active) .toc-section-number {
+  color: #ffffff !important;
+
+  opacity: 1 !important;
+}
+
+
+/* =========================================================
+   ITEM ATIVO
+   ========================================================= */
+
+#quarto-sidebar-toc-left .nav-link.active,
+#quarto-sidebar-toc-left .nav-link.active .toc-section-number {
+  color: #ffffff !important;
+
+  font-weight: 700 !important;
+
+  opacity: 1 !important;
+}
+
+
+/* =========================================================
+   PESQUISA DO ÍNDICE
+   ========================================================= */
+
+#toc-pesquisa-container {
+  position: sticky;
+
+  top: 0;
+
+  z-index: 100;
+
+  width: 100%;
+
+  padding: 10px 12px;
+
+  box-sizing: border-box;
+
+  background-color: #111111;
+}
+
+/* Mostra os subtópicos durante a busca, mesmo em navegadores sem suporte a :has() */
+#quarto-sidebar-toc-left.toc-pesquisando #TOC > ul > li > ul {
+  display: block !important;
+}
+
+/* =========================================================
+   CAMPO DE PESQUISA
+   ========================================================= */
+
+#toc-pesquisa {
+  display: block;
+
+  width: 100%;
+  height: 36px;
+
+  padding: 6px 10px 6px 38px;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgba(255, 255, 255, 0.65);
+
+  border-radius: 7px;
+
+  background-color: rgba(255, 255, 255, 0.12);
+
+  color: white;
+
+  font-family: inherit;
+
+  font-size: 0.85rem;
+
+  outline: none;
+}
+
+
+#toc-pesquisa::placeholder {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+
+#toc-pesquisa:focus {
+  background-color: white;
+
+  color: #333;
+
+  border-color: white;
+
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+
+#toc-pesquisa:focus::placeholder {
+  color: #777;
+}
+
+.toc-pesquisa-icone {
+  position: absolute;
+
+  top: 50%;
+  left: 22px;
+  transform: translateY(-50%);
+
+  font-size: 18px;
+
+  color: rgba(255, 255, 255, 0.85);
+
+  pointer-events: none;
+  z-index: 1;
+}
+
+
+/* =========================================================
+   ITENS OCULTADOS PELA PESQUISA
+   ========================================================= */
+
+#TOC li.toc-item-oculto {
+  display: none !important;
+}
+
+/* Destaca o tópico principal da página atualmente aberta. */
+#quarto-sidebar-toc-left #TOC > ul > li > .nav-link.active,
+#quarto-sidebar-toc-left #TOC > ul > li > .nav-link.active .toc-section-number {
+  font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   ÍNDICE ESQUERDO — SOMENTE SEÇÕES PRINCIPAIS
+   Os subtítulos (##, ### etc.) são exibidos no subíndice direito.
+   ========================================================= */
+
+#quarto-sidebar-toc-left #TOC > ul > li > ul {
+  display: none !important;
+}
+
+/* Durante uma busca, revela os subtópicos para exibir os resultados. */
+#quarto-sidebar-toc-left:has(#toc-pesquisa:not(:placeholder-shown))
+  #TOC > ul > li > ul {
+  display: block !important;
+}
+
+
+/* =========================================================
+   CONTEÚDO — MODO NORMAL
+   ========================================================= */
+
+body:not(.modo-leitura) #quarto-content {
+  width: 100% !important;
+
+  max-width: none !important;
+
+  margin: 0 !important;
+
+  padding-top: 60px !important;
+
+  padding-left: 310px !important;
+
+  padding-right: 40px !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* =========================================================
+   GRID PRINCIPAL — MODO NORMAL
+   ========================================================= */
+
+body:not(.modo-leitura) .page-columns {
+  display: block !important;
+
+  width: 100% !important;
+
+  max-width: none !important;
+}
+
+
+/* =========================================================
+   MAIN — MODO NORMAL
+   ========================================================= */
+
+body:not(.modo-leitura) .page-columns > main.content,
+body:not(.modo-leitura) #quarto-document-content {
+  width: 100% !important;
+
+  max-width: none !important;
+
+  margin: 0 !important;
+
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* =========================================================
+   MODO LEITURA — OCULTAR ÍNDICE
+   ========================================================= */
+
+body.modo-leitura #quarto-sidebar-toc-left {
+  display: none !important;
+}
+
+
+/* =========================================================
+   MODO LEITURA — REMOVER ESTRUTURA DO QUARTO
+   ========================================================= */
+
+body.modo-leitura .page-columns {
+  display: block !important;
+
+  width: 100% !important;
+
+  max-width: none !important;
+}
+
+
+/* =========================================================
+   MODO LEITURA — ÁREA CENTRAL
+   ========================================================= */
+
+body.modo-leitura #quarto-content {
+  width: min(60%, 1400px) !important;
+
+  margin-left: auto !important;
+  margin-right: auto !important;
+
+  padding-top: 60px !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* =========================================================
+   MODO LEITURA — MAIN
+   ========================================================= */
+
+body.modo-leitura main {
+  width: 100% !important;
+
+  max-width: none !important;
+
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+
+/* =========================================================
+   CELULAR / TABLET
+   ========================================================= */
+
+@media (max-width: 768px) {
+  #meu-header {
+    height: 48px;
+
+    padding: 0 8px;
+  }
+
+  #quarto-sidebar-toc-left {
+    width: 220px !important;
+
+    top: 48px !important;
+
+    height: calc(100vh - 48px) !important;
+  }
+  
+  #toc-pesquisa-container {
+    padding: 8px;
+  }
+
+  #toc-pesquisa {
+    height: 34px;
+
+    font-size: 0.8rem;
+
+    padding-left: 34px;
+  }
+
+  .toc-pesquisa-icone {
+    left: 18px;
+    font-size: 16px;
+  }
+
+  body:not(.modo-leitura) #quarto-content {
+    padding-top: 60px !important;
+
+    padding-left: 232px !important;
+
+    padding-right: 12px !important;
+  }
+
+  body:not(.modo-leitura) .page-columns > main.content,
+  body:not(.modo-leitura) #quarto-document-content {
+    padding: 0 !important;
+  }
+
+  body.modo-leitura #quarto-content {
+    width: 100% !important;
+
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+
+    padding-top: 60px !important;
+  }
+}
+
+
+/* =========================================================
+   CELULAR PEQUENO
+   ========================================================= */
+
+@media (max-width: 480px) {
+  body:not(.modo-leitura) #quarto-sidebar-toc-left {
+    width: 190px !important;
+  }
+
+  body:not(.modo-leitura) #quarto-content {
+    padding-left: 202px !important;
+
+    padding-right: 10px !important;
+  }
+
+  #botao-leitura {
+    padding: 7px 10px;
+
+    font-size: 0.82rem;
+  }
+
+  #botao-leitura svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  #toc-pesquisa-container {
+    padding: 8px;
+  }
+
+  #toc-pesquisa {
+    height: 34px;
+
+    font-size: 0.8rem;
+  }
+}
+
+
+/* =========================================================
+   NAVEGAÇÃO ENTRE SEÇÕES PRINCIPAIS
+   ========================================================= */
+
+.pagina-secao[hidden] {
+  display: none !important;
+}
+
+
+.navegacao-secoes {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  margin: 3rem 0 2.5rem;
+  padding-top: 1.25rem;
+
+  border-top: 1px solid #e3e3e3;
+}
+
+
+.nav-secao {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.45rem;
+
+  min-height: 2.6rem;
+
+  padding: 0.55rem 1rem;
+
+  border: 1px solid #111111;
+  border-radius: 0.5rem;
+
+  background: #ffffff;
+  color: #111111;
+
+  font: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+.nav-secao:hover,
+.nav-secao:focus-visible {
+  background-color: #111111;
+
+  color: #ffffff;
+
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+
+.nav-secao:focus-visible {
+  outline: 3px solid rgba(0, 0, 0, 0.25);
+
+  outline-offset: 2px;
+}
+
+
+.nav-secao-proxima {
+  margin-left: auto;
+}
+
+
+/* Evita que o título fique escondido sob o cabeçalho fixo. */
+
+#quarto-document-content h1 {
+  scroll-margin-top: 68px;
+}
+
+
+@media (max-width: 768px) {
+  .navegacao-secoes {
+    gap: 0.75rem;
+
+    margin: 2.25rem 0 2rem;
+  }
+
+  .nav-secao {
+    flex: 1 1 0;
+
+    padding: 0.65rem 0.7rem;
+
+    font-size: 0.92rem;
+  }
+}
+
+/* =========================================================
+   SUBÍNDICE DIREITO — PÁGINA ATIVA
+   ========================================================= */
+
+#subindice-direito {
+  position: fixed;
+
+  top: 48px;
+  right: 0;
+
+  width: 250px;
+  height: calc(100vh - 48px);
+
+  overflow-y: auto;
+
+  padding: 18px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border-left: 1px solid #e3e3e3;
+
+  z-index: 9000;
+}
+
+#subindice-direito h2 {
+  margin: 0 0 12px;
+
+  color: #111111;
+
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#subindice-direito ul {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+#subindice-direito li {
+  margin-bottom: 9px;
+}
+
+#subindice-direito a {
+  color: #444;
+
+  font-size: 0.88rem;
+  line-height: 1.35;
+
+  text-decoration: none;
+}
+
+#subindice-direito a:hover {
+  color: #111111;
+
+  text-decoration: underline;
+}
+
+#subindice-direito a.active {
+  color: #111111;
+
+  font-weight: 700;
+}
+
+#subindice-direito .subindice-principal {
+  display: block;
+
+  margin-bottom: 12px;
+
+  color: #111111;
+}
+
+#subindice-direito .subindice-nivel-3 {
+  margin-left: 14px;
+
+  font-size: 0.92em;
+}
+
+/* Reserva espaço para o subíndice à direita. */
+body:not(.modo-leitura) #quarto-content {
+  padding-right: 290px !important;
+}
+
+/* No modo leitura, o foco permanece somente no texto. */
+body.modo-leitura #subindice-direito {
+  display: none !important;
+}
+
+/* Em telas pequenas, o subíndice não cobre o conteúdo. */
+@media (max-width: 1000px) {
+  #subindice-direito {
+    display: none !important;
+  }
+
+  body:not(.modo-leitura) #quarto-content {
+    padding-right: 12px !important;
+  }
+}
+
+
+/* =========================================================
+   CELULAR — ABRIR SOMENTE COM O ÍNDICE
+   (mantido no fim do arquivo para prevalecer sobre as
+   regras anteriores)
+   ========================================================= */
+
+/* O botão "Índice" só existe no celular */
+
+#botao-indice {
+  display: none;
+}
+
+@media (max-width: 768px) {
+
+  /* O botão "Modo de leitura" aparece só com o índice aberto:
+     ele fecha o índice e abre o conteúdo. Com o conteúdo aberto,
+     o botão "Índice" faz o caminho inverso. */
+  body:not(.mostrando-indice) #botao-leitura {
+    display: none !important;
+  }
+
+  #botao-indice {
+    display: inline-flex;
+
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 14px;
+
+    border: 1px solid #111111;
+    border-radius: 8px;
+
+    background: white;
+
+    color: #111111;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    cursor: pointer;
+  }
+
+  #botao-indice:hover,
+  #botao-indice:active {
+    background-color: #111111;
+
+    color: white;
+  }
+
+  #botao-indice svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Índice aberto: ele ocupa a tela e o conteúdo some */
+
+  body.mostrando-indice #botao-indice {
+    display: none;
+  }
+
+  body.mostrando-indice #quarto-sidebar-toc-left {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+
+    width: 100% !important;
+
+    /* Ancorado no topo e no rodapé da tela VISÍVEL (em vez de
+       100vh, que no celular inclui a área sob a barra do navegador
+       e deixa os últimos itens inalcançáveis). */
+    top: 48px !important;
+    bottom: 0 !important;
+    height: auto !important;
+
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  /* Folga no fim da lista para o último item não ficar colado
+     (ou sob) a borda inferior. */
+  body.mostrando-indice #quarto-sidebar-toc-left #TOC {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* O Quarto esconde o <nav id="TOC"> em telas estreitas */
+  body.mostrando-indice #quarto-sidebar-toc-left #TOC {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  /* O índice fica DENTRO de #quarto-content e o cabeçalho
+     (#meu-header) fica DENTRO do main. Por isso escondemos apenas
+     o texto: os filhos do main, exceto o cabeçalho. */
+  body.mostrando-indice #quarto-document-content > :not(#meu-header),
+  body.mostrando-indice main.content > :not(#meu-header) {
+    display: none !important;
+  }
+
+  /* Conteúdo aberto: o índice some e o texto usa a largura toda */
+
+  body:not(.mostrando-indice) #quarto-sidebar-toc-left {
+    display: none !important;
+  }
+
+  body:not(.modo-leitura) #quarto-content {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+
+  body:not(.modo-leitura) #quarto-content {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  #botao-indice {
+    padding: 7px 10px;
+
+    font-size: 0.82rem;
+  }
+}
+
+
+/* =========================================================
+   CELULAR — SUBÍNDICE "NESTA PÁGINA" DESLIZANDO DA DIREITA
+   ========================================================= */
+
+#botao-subindice,
+#subindice-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+
+  /* Botão no cabeçalho (só com o conteúdo aberto e se houver subtítulos) */
+  #botao-subindice {
+    display: inline-flex;
+
+    align-items: center;
+    gap: 8px;
+
+    margin-left: auto;
+    padding: 8px 14px;
+
+    border: 1px solid #111111;
+    border-radius: 8px;
+
+    background: white;
+
+    color: #111111;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    cursor: pointer;
+  }
+
+  #botao-subindice:hover,
+  #botao-subindice:active {
+    background-color: #111111;
+
+    color: white;
+  }
+
+  #botao-subindice svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  body.mostrando-indice #botao-subindice,
+  body.sem-subindice #botao-subindice {
+    display: none !important;
+  }
+
+  .header-direita {
+    margin-left: 8px;
+  }
+
+  /* Painel: fora da tela, à direita, e desliza para a esquerda */
+  body #subindice-direito {
+    display: block !important;
+
+    top: 48px;
+    bottom: 0;
+    right: 0;
+
+    width: min(82vw, 320px);
+    height: auto;
+
+    padding: 18px 18px 80px;
+
+    transform: translateX(100%);
+    visibility: hidden;
+
+    transition:
+      transform 0.28s ease,
+      visibility 0s linear 0.28s;
+
+    box-shadow: none;
+
+    z-index: 10001;
+
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.subindice-aberto #subindice-direito {
+    transform: translateX(0);
+    visibility: visible;
+
+    transition:
+      transform 0.28s ease,
+      visibility 0s;
+
+    box-shadow: -6px 0 18px rgba(0, 0, 0, 0.18);
+  }
+
+  /* No celular o painel também funciona no modo leitura (a regra
+     global "body.modo-leitura #subindice-direito" o escondia). */
+  body.modo-leitura #subindice-direito {
+    display: block !important;
+  }
+
+  body #subindice-direito[hidden],
+  body.mostrando-indice #subindice-direito,
+  body.modo-leitura #subindice-direito[hidden] {
+    display: none !important;
+  }
+
+  /* Fundo que escurece o texto e fecha o painel ao toque */
+  #subindice-overlay {
+    display: block;
+
+    position: fixed;
+
+    top: 48px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    background: rgba(0, 0, 0, 0.35);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+      opacity 0.28s ease,
+      visibility 0s linear 0.28s;
+
+    z-index: 10000;
+  }
+
+  body.subindice-aberto #subindice-overlay {
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+      opacity 0.28s ease,
+      visibility 0s;
+  }
+}
+
+@media (max-width: 480px) {
+
+  #botao-subindice {
+    padding: 7px 10px;
+
+    font-size: 0.82rem;
+  }
+}
+
+
+/* =========================================================
+   CELULAR — CONTEÚDO NUNCA MAIS LARGO QUE A TELA
+   Blocos de código, tabelas e equações largas rolam dentro
+   deles mesmos. Sem isso, o navegador do celular alarga a área
+   de exibição e o painel "Nesta página" (position: fixed) abre
+   deslocado, fora da tela.
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  #quarto-content,
+  #quarto-document-content,
+  section.pagina-secao {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  div.sourceCode,
+  pre,
+  pre.sourceCode {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  mjx-container[display="true"],
+  .MathJax_Display,
+  .math.display {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  #quarto-document-content img,
+  #quarto-document-content figure,
+  #quarto-document-content video,
+  #quarto-document-content iframe {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+
+
+/* =========================================================
+   CAPA E SOBRE O AUTOR
+   O bloco de título do Quarto foi substituído pela capa.
+   ========================================================= */
+
+#title-block-header {
+  display: none !important;
+}
+
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(fonts/bodoni-moda-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(fonts/bodoni-moda-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* O h1 da capa só existe para o sistema de páginas e para leitores de tela */
+section.capa > h1 {
+  width: 1px;
+  height: 1px;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  border: 0 !important;
+
+  overflow: hidden;
+
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.capa-arte {
+  width: min(100%, 480px);
+
+  margin: 1rem auto 0;
+}
+
+.capa-arte svg {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+@media print {
+  .capa-arte {
+    width: 75%;
+
+    margin-top: 2cm;
+  }
+
+  .capa-arte svg {
+    box-shadow: none;
+  }
+}
+
+.sobre-autor {
+  max-width: 46rem;
+}
+
+.sobre-autor::after {
+  content: "";
+
+  display: block;
+
+  clear: both;
+}
+
+.sobre-autor .foto-autor,
+.sobre-autor img {
+  float: left;
+
+  width: 150px;
+  height: auto;
+
+  margin: 0.3rem 1.4rem 0.8rem 0;
+
+  border-radius: 6px;
+}
+
+@media (max-width: 480px) {
+  .sobre-autor img {
+    float: none;
+    display: block;
+    margin: 0 auto 1rem;
+  }
+}
+
+
+/* =========================================================
+   SIMULADOR EMBUTIDO (quincunx de Galton)
+   ========================================================= */
+
+.simulador-embutido iframe {
+  display: block;
+
+  width: 100%;
+  height: 1400px; /* ajustado pelo script ao tamanho do conteúdo */
+
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+}
+
+
+/* =========================================================
+   BOTÃO BAIXAR PDF
+   ========================================================= */
+
+#botao-pdf {
+  display: inline-flex;
+
+  align-items: center;
+  gap: 8px;
+
+  margin-left: auto;
+  padding: 8px 16px;
+
+  border: 1px solid #111111;
+  border-radius: 8px;
+
+  background: white;
+
+  color: #111111;
+
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+#botao-pdf:hover {
+  background-color: #111111;
+
+  color: white;
+}
+
+#botao-pdf svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* No celular o cabeçalho já tem "Índice" e "Nesta página" */
+@media (max-width: 768px) {
+  #botao-pdf {
+    display: none !important;
+  }
+}
+
+
+/* =========================================================
+   IMPRESSÃO / PDF — o livro inteiro, sem a interface
+   ========================================================= */
+
+@media print {
+
+  #meu-header,
+  #quarto-sidebar-toc-left,
+  #subindice-direito,
+  #subindice-overlay,
+  .navegacao-secoes,
+  .simulador-embutido,
+  .code-copy-button,
+  .anchorjs-link {
+    display: none !important;
+  }
+
+  body:not(.modo-leitura) #quarto-content,
+  body.modo-leitura #quarto-content,
+  #quarto-content {
+    width: 100% !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Todas as páginas aparecem, cada uma começando em folha nova */
+  .pagina-secao,
+  .pagina-secao[hidden] {
+    display: block !important;
+  }
+
+  .pagina-secao + .pagina-secao {
+    break-before: page;
+  }
+
+  section.capa {
+    min-height: 90vh;
+  }
+
+  /* Todas as notas de rodapé */
+  section.footnotes,
+  section.footnotes[hidden] {
+    display: block !important;
+  }
+
+  section.footnotes li,
+  section.footnotes li[hidden] {
+    display: list-item !important;
+  }
+
+  pre,
+  div.sourceCode {
+    white-space: pre-wrap !important;
+
+    break-inside: avoid;
+  }
+
+  img,
+  figure,
+  table {
+    break-inside: avoid;
+  }
+
+  h1, h2, h3, h4 {
+    break-after: avoid;
+  }
+
+  a {
+    color: inherit !important;
+  }
+}
+
+
+/* =========================================================
+   ANOTAÇÕES DO LEITOR (anotacoes.js)
+   ========================================================= */
+
+mark.anot-destaque {
+  padding: 0.05em 0;
+
+  border-radius: 2px;
+
+  background-color: var(--anot-cor, #fff176);
+
+  color: inherit;
+
+  cursor: pointer;
+
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+body.anot-ocultas mark.anot-destaque {
+  background-color: transparent;
+
+  cursor: auto;
+}
+
+.pagina-secao.anot-pagina,
+main.anot-pagina {
+  position: relative;
+}
+
+.anot-canvas {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  z-index: 5;
+
+  pointer-events: none;
+}
+
+body.anot-ocultas .anot-canvas {
+  display: none;
+}
+
+body.anot-desenhando .anot-canvas {
+  pointer-events: auto;
+
+  touch-action: none;
+
+  cursor: crosshair;
+}
+
+body[data-anot-ferramenta="borracha"] .anot-canvas {
+  cursor: cell;
+}
+
+/* Menu flutuante ao selecionar texto */
+
+#anot-menu {
+  position: fixed;
+
+  z-index: 10050;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 8px;
+
+  border: 1px solid #111111;
+  border-radius: 999px;
+
+  background: white;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+#anot-menu[hidden],
+#anot-painel[hidden],
+#anot-cores[hidden] {
+  display: none !important;
+}
+
+.anot-cor {
+  width: 26px;
+  height: 26px;
+
+  padding: 0;
+
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 50%;
+
+  cursor: pointer;
+}
+
+.anot-cor.ativa {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.anot-remover {
+  padding: 3px 10px;
+
+  border: 1px solid #111111;
+  border-radius: 999px;
+
+  background: white;
+
+  color: #111111;
+
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+/* Barra de ferramentas */
+
+#anot-barra {
+  position: fixed;
+
+  bottom: 16px;
+  left: 296px;
+
+  z-index: 10040;
+
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+
+  max-width: min(420px, calc(100vw - 32px));
+
+  font-size: 0.85rem;
+}
+
+body.modo-leitura #anot-barra {
+  left: 16px;
+}
+
+#anot-abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 14px;
+
+  border: 1px solid #111111;
+  border-radius: 999px;
+
+  background: white;
+
+  color: #111111;
+
+  font-weight: 600;
+
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+
+  cursor: pointer;
+}
+
+#anot-abrir[aria-expanded="true"],
+#anot-abrir:hover {
+  background: #111111;
+
+  color: white;
+}
+
+#anot-painel {
+  display: grid;
+  gap: 8px;
+
+  padding: 12px;
+
+  border: 1px solid #cccccc;
+  border-radius: 10px;
+
+  background: white;
+
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+}
+
+.anot-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.anot-ferr,
+.anot-acoes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 5px 9px;
+
+  border: 1px solid #bbbbbb;
+  border-radius: 7px;
+
+  background: white;
+
+  color: #111111;
+
+  font-size: 0.8rem;
+
+  cursor: pointer;
+}
+
+.anot-ferr.ativa {
+  border-color: #111111;
+
+  background: #111111;
+
+  color: white;
+}
+
+.anot-ferr:hover,
+.anot-acoes button:hover {
+  border-color: #111111;
+}
+
+.anot-nota {
+  margin: 2px 0 0;
+
+  color: #555555;
+
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.anot-nota.anot-alerta {
+  color: #b00020;
+}
+
+@media (max-width: 1000px) {
+  #anot-barra {
+    left: 296px;
+  }
+}
+
+@media (max-width: 768px) {
+  #anot-barra {
+    left: 12px;
+    bottom: 12px;
+  }
+
+  body.mostrando-indice #anot-barra {
+    display: none;
+  }
+
+  #anot-abrir span {
+    display: none;
+  }
+}
+
+@media print {
+  #anot-barra,
+  #anot-menu {
+    display: none !important;
+  }
+
+  mark.anot-destaque {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+
+/* Player do Spotify na página do podcast */
+.podcast-spotify iframe {
+  display: block;
+
+  width: 100%;
+  max-width: 720px;
+  height: 352px !important; /* o celular força height:auto em iframes */
+
+  margin: 0.5rem 0 0.75rem;
+
+  border: 0;
+  border-radius: 12px;
+}
+
+@media print {
+  .podcast-spotify {
+    display: none !important;
+  }
+}
+
+
+/* Virada de página pelo gesto de arrastar (celular) */
+
+.paginas-folheaveis {
+  position: relative;
+}
+
+.pagina-secao.sobreposta {
+  position: absolute;
+
+  left: 0;
+  right: 0;
+
+  overflow: hidden;
+
+  background: white;
+}
+
+.pagina-secao.sobreposta-baixo {
+  z-index: 1;
+}
+
+.pagina-secao.sobreposta-folha {
+  z-index: 2;
+}
+
+.pagina-secao.sobreposta-cima {
+  z-index: 3;
+}
+
+.pagina-secao.virando {
+  position: relative;
+
+  background: white;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  box-shadow: 0 0 24px rgba(0, 0, 0, calc(var(--sombra-virada, 0) * 0.8));
+}
+
+.pagina-secao.sobreposta.virando {
+  position: absolute;
+}
+
+/* Sombra que escurece a folha conforme ela gira, mais forte na
+   borda que se levanta */
+.pagina-secao.virando::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: 6;
+
+  pointer-events: none;
+
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, var(--sombra-virada, 0)),
+    rgba(0, 0, 0, calc(var(--sombra-virada, 0) * 0.25)) 60%,
+    transparent
+  );
+}

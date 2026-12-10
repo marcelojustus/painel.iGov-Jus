@@ -1,0 +1,1089 @@
+# Inferência Estatística Aplicada à Econometria
+
+**Pacotes utilizados neste capítulo.** Os exemplos usam o `tidyverse` (que reúne, entre outros, `ggplot2`, `dplyr` e `tidyr`), o `AER`, de onde vêm as bases `CigarettesSW` e `Journals`, e o `lmtest`, todos carregados no bloco abaixo. Os pacotes `car` (teste de hipóteses lineares) e `tseries` (teste de Jarque-Bera) são chamados diretamente com a notação `pacote::função()`, sem serem carregados, e precisam estar instalados.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Mostrar pacotes utilizados neste capítulo"
+
+pacotes <- c("tidyverse", "AER", "lmtest")
+
+for (pacote in pacotes) {
+  if (!requireNamespace(pacote, quietly = TRUE)) {
+    install.packages(pacote, dependencies = TRUE)
+  }
+  library(pacote, character.only = TRUE)
+}
+# Chamados com pacote::função(); só precisam estar instalados
+for (pacote in c("car", "tseries")) {
+  if (!requireNamespace(pacote, quietly = TRUE)) {
+    install.packages(pacote, dependencies = TRUE)
+  }
+}
+```
+
+A análise de regressão é o método mais tradicional da Econometria, cuja evolução esteve fortemente ligada ao desenvolvimento de técnicas de estimação baseadas no modelo clássico. A regressão consiste em encontrar, a partir de dados sobre duas ou mais variáveis, uma equação que represente a relação entre elas.
+
+Em Econometria, como vimos anteriormente, a análise de regressão envolve quatro etapas principais: (1) especificação, (2) estimação, (3) diagnósticos nos resíduos e (4) inferências com base nas estimativas. As duas últimas etapas são realizadas com a aplicação de **testes de hipóteses** e construção de **intervalos de confiança** para o valor verdadeiro dos parâmetros.
+
+Queremos estimar parâmetros populacionais que, por hipótese, estabelecem relações causais entre variáveis de interesse. Por natureza, na maioria das situações reais, tais parâmetros são desconhecidos. Portanto, após estimá-los de forma robusta, é necessário realizar inferências sobre eles. Nesse contexto, com os valores das **estimativas dos parâmetros obtidas a partir da estimação com uma única amostra**, e após validar as hipóteses estruturais do modelo, o passo seguinte é testar sua significância estatística, formulando hipóteses sobre os parâmetros populacionais.
+
+Para isso, é necessário assumir distribuições para os estimadores dos parâmetros e para a variância do erro aleatório, componente necessária para estimar o erro padrão do estimador. A partir de estatísticas amostrais e utilizando as distribuições $t$ de Student e $F$ de Fisher-Snedecor, já abordadas neste curso, testamos hipóteses específicas sobre as relações de interesse.
+
+Ressalta-se que **hipóteses sobre parâmetros de um modelo de regressão correspondem a afirmações teóricas**. Por exemplo, ao testarmos se algum parâmetro é igual a zero, isso significa que, se verdadeira a hipótese, a variável correspondente não apresenta relação com a variável dependente do modelo. Vale ressaltar que a **significância estatística de uma relação estimada não significa necessariamente evidência de relação causal**. Em síntese, com base nas estimativas do parâmetro e seus respectivos erros padrão, em geral, aplicamos testes para verificar a significância estatística das estimativas obtidas. A sustentação de causalidade depende da robustez da estratégia de identificação e, sobretudo, de um modelo teórico estrutural sólido.
+
+**Testes de hipóteses** permitem respostas empíricas para relevantes questões econômicas, políticas, sociais, demográficas etc. Por exemplo, imagine que queremos saber se o salário médio das pessoas do sexo feminino é estatisticamente diferente do salário médio das do sexo masculino, o que seria indicativo de discriminação salarial. A educação tem efeito relevante sobre salários? A reforma trabalhista causou impacto no emprego? Questões dessa natureza resultam em hipóteses científicas, ou seja, que podem ser falseadas. Portanto, requerem testes estatísticos para constituir evidência empírica sobre a existência ou não de efeitos.
+
+Os testes de hipóteses são realizados com base na distribuição amostral da estatística do teste, cujos valores teóricos (chamados de valores críticos) são conhecidos para diferentes graus de liberdade e níveis de significância. Para **inferir sobre os parâmetros**, além das estimativas obtidas pelos estimadores e dos seus respectivos erros padrão, é (1) necessário definir as hipóteses nula e alternativa de forma excludente, (2) usar a estatística do teste adequada e (3) definir explicitamente a regra de decisão para rejeição da hipótese nula.
+
+No contexto dos modelos de regressão, usualmente aplicamos testes de hipóteses para diagnósticos dos resíduos para avaliar as hipóteses de homocedasticidade, ausência de autocorrelação e normalidade dos erros. É importante ressaltar que a distribuição de probabilidade apropriada para o teste depende da natureza da estatística do teste. Por exemplo, vale lembrar que a distribuição Qui-quadrado é base para os testes de homocedasticidade (por exemplo, teste Breusch-Pagan) e para alguns testes de autocorrelação (por exemplo, Breusch-Godfrey e Ljung-Box); os testes de normalidade Jarque-Bera e Shapiro-Wilk são baseados na própria distribuição normal; o teste Durbin-Watson, que serve para testar autocorrelação de primeira ordem nos resíduos, tem sua própria distribuição de probabilidade.
+
+Vale lembrar, de aulas anteriores, quando falamos sobre as aplicações da distribuição $F$ de Fisher-Snedecor, que o teste $F$ permite verificar múltiplas hipóteses simultaneamente, usando essa distribuição. Mas, se aplicado a uma única hipótese linear, os testes $F$ e $t$ são, essencialmente, equivalentes. Por exemplo, em um modelo de regressão linear, os testes $t$ e $F$ são equivalentes. Portanto, é redundante analisar os dois.
+
+Ao apresentar o resultado de qualquer teste de hipótese, é comum informar o valor-p, calculado como a probabilidade de a estatística $t$ assumir valor igual ou superior ao observado. Com o valor-p, comparamos com o nível de significância adotado ($\alpha$) para decidir o teste. Se $p < \alpha$, rejeitamos a hipótese nula; caso contrário, não a rejeitamos.
+
+Também podemos construir intervalos de confiança (ICs) para os parâmetros. Um IC, a partir de uma única amostra, é construído de forma que tenha certa probabilidade (convencionalmente, 95%) de ser um dos intervalos que contêm o verdadeiro valor do parâmetro. É fundamental ter em mente que um IC é uma variável aleatória (v.a.). Portanto, também tem uma distribuição de probabilidade. Aprofundaremos essa questão nesta aula.
+
+Na estimação de modelos clássicos de regressão linear (MCRL), tanto na aplicação de testes de hipótese quanto na construção de ICs para os parâmetros, assumimos indiretamente que os erros têm distribuição Normal. Em pequenas amostras, porém, esses procedimentos inferenciais são válidos apenas sob a validade desse pressuposto. Caso contrário, a amostra precisa ser suficientemente grande para que os estimadores de Mínimos Quadrados ordinários (MQO) tenham distribuição aproximadamente Normal.
+
+Nesta aula, (1) estudaremos sobre o papel dos testes de hipóteses na inferência estatística e econométrica; (2) relacionaremos os testes com os conceitos de estimadores, distribuições amostrais e propriedades assintóticas já estudados; (3) organizaremos as etapas e aprenderemos os procedimentos dos principais testes de hipótese aplicados na etapa de diagnóstico e nas análises inferenciais sobre os resultados de estimações de modelos clássicos de regressão linear (MCRL); (4) aplicaremos testes de diferença de médias e mostraremos sua equivalência em regressões lineares simples quando o regressor é uma variável binária (em inglês, dummy variable). Como usual nas nossas aulas, faremos simulações como ilustrações didáticas para facilitar a compreensão dos principais conceitos relacionados a testes de hipóteses e intervalos de confiança.
+
+Para aplicar os conceitos de testes de hipóteses em contextos práticos de econometria, estimaremos alguns modelos de regressão linear com dados simulados e do pacote AER para uma breve introdução aos próximos tópicos deste curso. Ao longo da aula, revisitaremos conceitos fundamentais sobre a estatística $t$, valor-p, testes bilaterais e unilaterais, além de aplicar testes de $F$ de significância global do modelo e de restrições parciais. Por fim, como exemplos da aplicação na econometria, aplicaremos dois testes de diagnóstico nos resíduos para verificar se as hipóteses de normalidade e homocedasticidade têm sustentação empírica.
+
+## Teste de hipóteses
+
+### Formulação das hipóteses
+
+A hipótese nula ($H_0$) representa a afirmação que será testada, geralmente uma afirmação de “não há relação”, “não há efeito”, “igualdade” ou “ausência de diferença”. A hipótese alternativa ($H_1$) representa a negação ou alternativa a $H_0$, podendo ser unilateral (à esquerda ou à direita) ou bilateral.
+
+Considere que o parâmetro populacional $\theta$ de interesse de uma v.a. $Y$ seja a média $\mu_Y$. No caso de uma única média amostral, as três situações possíveis são:
+
+- **Teste bicaudal** para $H_0:\mu_Y=\mu_{Y,0}=c$ vs. $H_1:\mu_Y\neq c$;
+
+- **Teste unicaudal à esquerda** para $H_0:\mu_Y=\mu_{Y,0}=c$ vs. $H_1:\mu_Y<c$;
+
+- **Teste unicaudal à direita** para $H_0:\mu_Y=\mu_{Y,0}=c$ vs. $H_1:\mu_Y>c$.
+
+em que $c$ é uma constante numérica qualquer.
+
+No caso da comparação de duas médias extraídas de populações diferentes, podemos avaliar as seguintes hipóteses:
+
+- **Teste bicaudal** para $H_0:\mu_{Y,0}=\mu_{Y,1}$ vs. $H_1:\mu_{Y,0}\neq\mu_{Y,1}$;
+
+- **Teste unicaudal à esquerda** para $H_0:\mu_{Y,0}=\mu_{Y,1}$ vs. $H_1:\mu_{Y,0}<\mu_{Y,1}$;
+
+- **Teste unicaudal à direita** para $H_0:\mu_{Y,0}=\mu_{Y,1}$ vs. $H_1:\mu_{Y,0}>\mu_{Y,1}$.
+
+A não rejeição da hipótese nula, $\mu_{Y,0}-\mu_{Y,1}=c=0$, é evidência de diferença estatisticamente significativa nas médias; caso contrário, não há evidência estatística de que há diferença.
+
+### Estatística dos teste de hipóteses e sua distribuição de probabilidade
+
+A **estatística do teste**, que essencialmente é a forma de cálculo do valor do teste, dependerá do que está sendo testado: média, variância, comparação de médias, parâmetros de um modelo de regressão etc. Por exemplo, no caso de um teste sobre o valor verdadeiro da média, a estatística do teste é:
+
+$$
+t = \frac{\bar{Y}-\mu_0}{SE(\bar{Y})}
+$$
+
+em que, conforme já vimos, $SE(\bar{Y})$ é o erro padrão do estimador da média.
+
+Agora, por exemplo, se o objetivo for avaliar a significância global do MCRL, dado por:
+
+$$
+Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + \cdots + \beta_kX_k + u
+$$
+
+aplicamos um teste do tipo 𝐹 para avaliar as hipóteses:
+
+$$
+H_0:\beta_1=\beta_2=\cdots=\beta_k=0
+\quad \text{vs.} \quad
+H_1:\text{pelo menos um } \beta_j\neq 0
+$$
+
+Vimos nas aulas passadas que, neste caso, a estatística $F$ é dada por:
+
+$$
+F = \frac{SQE/k}{SQR/(n-k-1)}
+$$
+
+É importante destacar que as distribuições de probabilidade dos testes de hipóteses são definidas pela literatura estatística a partir de derivações, assumindo a veracidade da hipótese nula. Na Econometria aplicada, a depender do objetivo do teste, na maioria das vezes estaremos aplicando testes com distribuições Normal, $t$ de Student, $F$ de Fisher-Snedecor e Qui-quadrado.
+
+### Nível de significância estatística e tipos de erros possíveis em um teste de hipóteses
+
+O nível de significância estatística de um teste é a probabilidade de se rejeitar $H_0$ quando ela é verdadeira. Essa probabilidade constitui o que se chama de erro tipo I. Na Econometria aplicada, convencionou-se fixar $\alpha = 0,10$, $\alpha = 0,05$ ou $\alpha = 0,01$ e usar asteriscos nas tabelas com os resultados das estimações para refletir esses níveis de significância. Na maioria dos trabalhos publicados, você encontrará a seguinte convenção: $p < 0,01$, $p < 0,05$ e $p < 0,10$.
+
+Qualquer que seja a escolha da hipótese alternativa (unicaudal ou bicaudal), todo teste de hipótese está sujeito a dois tipos de erro: erro tipo I e erro tipo II.
+
+**Erro tipo I**
+
+Um erro tipo I ocorre quando a **hipótese nula é rejeitada, mas é verdadeira**. Indica-se por $𝛼$ (o nível de significância do teste) a probabilidade assumida de cometer esse erro. Assim, por definição, tem-se que:
+
+$$
+\alpha \equiv \Pr(\text{rejeitar } H_0 \mid H_0 \text{ é verdadeira})
+$$
+
+**Erro tipo II**
+
+Um erro do tipo II ocorre quando a **hipótese nula não é rejeitada, mas é falsa**. A probabilidade de cometer esse erro é indicada por $\beta$. O valor $1-\beta$, que é a probabilidade de rejeitar $H_0$, dado que $H_0$ é falsa, é denominado **poder do teste**. Assim:
+
+$$
+\beta \equiv \Pr(\text{não rejeitar } H_0 \mid H_0 \text{ é falsa})
+\quad \rightarrow \quad
+1-\beta = \text{poder do teste}
+$$
+
+O quadro abaixo resume os dois tipos de erro aos quais sempre estamos sujeitos em um
+teste de hipótese. Não é possível estabelecer uma regra de decisão sobre 𝐻0 sem a possibilidade de erro. Por essa razão, o uso da palavra “**prova**” deve ser evitado, sendo preferível empregar expressões como “**há evidência em favor de**”. Com base nos resultados obtidos em uma amostra, é impossível ter certeza de que a decisão tomada está correta. Todavia, podemos calcular a probabilidade de a decisão estar correta, com base na distribuição da estatística de teste sob a hipótese nula.
+
+| Decisão vs. veracidade | $H_0$ é verdadeira | $H_0$ é falsa |
+|:---|:---:|:---:|
+| Não rejeita $H_0$ | Decisão correta | **Erro tipo II** |
+| Rejeita $H_0$ | **Erro tipo I** | Decisão correta |
+
+## Valor-p calculado a partir do valor calculado da estatística do teste
+
+Seja $\bar{Y}$ a média amostral, $\mu_{Y,0}$ o valor hipotético sob $H_0$ e $SE(\bar{Y})$ o erro padrão da média. A média amostral padronizada define a estatística-$t$, dada por:
+
+$$
+t = \frac{\bar{Y}-\mu_{Y,0}}{SE(\bar{Y})}
+$$
+
+No caso de um teste bicaudal, o valor-p é calculado da seguinte forma:
+
+$$
+p = 2 \times \Phi\left(
+-\left|
+\frac{\bar{Y}-\mu_{Y,0}}
+{SE(\bar{Y})}
+\right|
+\right)
+$$
+
+em que $\Phi(\cdot)$ é a função de distribuição acumulada da $t$ de Student em pequenas amostras (normalmente quando $n < 30$) ou da Normal Padrão. O teste $t$, sob a veracidade da hipótese nula ($\mu = \mu_{Y,0}$), tem distribuição aproximadamente $\mathcal{N}(0,1)$ quando $n$ é grande (normalmente, $n \gtrsim 30$), e distribuição $t$ de Student em pequenas amostras.
+
+Vale lembrar que a distribuição $t$, conforme já estudamos, tem caudas mais densas do que a Normal em pequenas amostras, tornando o teste de hipótese mais conservador nesse caso.
+
+O valor-p (em inglês, *p-value*) é a probabilidade de observarmos uma estatística de teste tão extrema quanto a observada (ou seja, calculada), assumindo que $H_0$ é verdadeira. Por definição, é a medida da probabilidade do erro tipo I. Portanto, o valor-p é o menor nível de significância $\alpha$ ao qual $H_0$ pode ser rejeitada, sendo ela supostamente verdadeira.
+
+Um $p = 0,02$ indica que $H_0$ pode ser rejeitada a 2,0% de significância estatística. Contudo, na prática, dizemos que o teste é significativo a 5% porque o valor-p está entre 1% e 5%. Se, por exemplo, observarmos $p = 0,08$, dizemos que há significância estatística a 10%, pois o valor-p está entre 5% e 10%.
+
+O quadro a seguir resume as faixas convencionais de valores-p e os níveis usuais de significância estatística adotados nos testes de hipóteses, incluindo a notação com asteriscos predominante nos trabalhos empíricos publicados na literatura.
+
+| Faixa do valor-p | Força da evidência para rejeitar $H_0$ | Nível de significância ($\alpha$) | Notação usual em tabelas |
+|:---:|:---|:---:|:---:|
+| $p < 0,01$ | Evidência muito forte | 1% | $***$ |
+| $0,01 \leq p < 0,05$ | Evidência substancial | 5% | $**$ |
+| $0,05 \leq p < 0,10$ | Evidência moderada | 10% | $*$ |
+| $p \geq 0,10$ | Não há evidência | Não significante | — |
+
+**Teste unicaudal à esquerda**
+
+Considere, por exemplo, que estamos testando $H_0:\mu=\mu_0$ vs. $H_1:\mu>\mu_0$ com dados de uma grande amostra. Suponha que o valor calculado da estatística do teste seja $z_{cal}=1,9$. O valor-p é exatamente a probabilidade de se observar um valor maior ou igual a $1,9$, sob a veracidade da hipótese nula. Para esse teste unicaudal à direita, o valor-p corresponde à área sob a curva da distribuição da estatística do teste que se estende além do valor calculado. Nesse exemplo, a probabilidade do erro tipo I é:
+
+$$
+p=\Pr(z>1,97)=0,02871656\approx0,029
+$$
+
+```{r}
+#p(z> 1,9)
+
+1-pnorm(0)
+
+z_cal <- 1.9 # valor calculado da estatística do teste
+
+dens_teorica <-tibble(
+  z = seq(-4, 4, length.out = 1000),
+  dens = dnorm(z),
+  destaque = z >= z_cal
+)
+
+dens_teorica |>
+  ggplot(aes(x= z,y= dens)) +
+  geom_line(size= 1) +
+  geom_area(data= \(df)df |>filter(destaque), aes(x= z,y= dens),fill= "blue", alpha= 0.4) +
+  geom_vline(xintercept= z_cal, linetype= "dashed") +
+  annotate("text", x = z_cal + 0.3, y = 0.02, label = "p", color = "black") +
+  labs(title= "Ilustração do valor-p (prob. erro tipo I) em um teste unicaudal \nà direita, Z ~ N(0, 1)", 
+    x= "Z",
+    y= "Densidade") +
+  theme_minimal()
+```
+
+**Teste unicaudal à esquerda**
+
+Agora, considere que estamos testando $H_0:\mu=\mu_0$ vs. $H_1:\mu<\mu_0$. Suponha que o valor calculado da estatística do teste seja $z_{cal}=-1,9$. O valor-p é exatamente a probabilidade de se observar um valor menor ou igual a $-1,9$, sob a veracidade da hipótese nula. Para esse teste unicaudal à esquerda, o valor-p corresponde à área sob a curva da distribuição da estatística do teste que se estende aquém do valor calculado, igual a $-1,9$. Nesse caso, a probabilidade do erro tipo I é:
+
+$$
+p=\Pr(z<-1,9)=0,02871656\approx0,029
+$$
+
+```{r}
+#p(z<-1,9)
+
+pnorm(-1.9)
+
+z_cal<--1.9 #valor calculado da estatística do teste
+
+dens_teorica <-tibble(
+  z = seq(-4, 4, length.out = 1000),
+  dens = dnorm(z),
+  destaque=  z <= z_cal
+)
+
+dens_teorica |>
+  ggplot(aes(x = z,y = dens)) +
+  geom_line(size= 1) +
+  geom_area(data= \(df)df |>filter(destaque), aes(x = z, y = dens), fill = "red", alpha = 0.4) +
+  geom_vline(xintercept = z_cal, linetype = "dashed") +
+  annotate("text",x = z_cal-0.3, y = 0.02, label = "p", color = "black")+
+  labs(title= "Ilustraçãodovalor-p(prob.errotipoI)emumtesteunicaudal \n à esquerda, Z ~ N(0,1)",
+    x = "z",
+    y = "Densidade") +
+  theme_minimal()
+```
+
+**Teste bicaudal**
+
+Por último, considere que estamos testando $H_0:\mu=\mu_0$ vs. $H_1:\mu\neq\mu_0$. Suponha que o valor calculado da estatística do teste seja $z_{cal}=1,9$. Para esse teste bicaudal, o valor-p corresponde à área sob a curva da distribuição da estatística do teste que se estende aquém de $-1,9$ e além de $1,9$, sob a veracidade da hipótese nula. Portanto, trata-se da soma das áreas nas duas caudas da distribuição a partir de $|z_{cal}|=1,9$. Nesse caso, a probabilidade do erro tipo I é:
+
+$$
+p=\Pr(z<-1,9)+\Pr(z>1,9)
+=\Pr(z>|z_{cal}|)
+=0,05743312\approx0,057
+$$
+
+```{r}
+#p(z>|1,9|
+
+2*pnorm(1.9)
+
+z_cal<-1.9
+
+dens_teorica <- tibble(
+  z = seq(-4, 4, length.out= 1000),
+  dens = dnorm(z)
+)
+
+cauda_esquerda <- dens_teorica |> filter(z<=-z_cal)
+cauda_direita <- dens_teorica |> filter(z>= z_cal)
+
+
+ggplot(dens_teorica, aes(x = z, y = dens)) +
+  geom_line(size = 1, color= "black") +
+  geom_area(data = cauda_esquerda, aes(x = z,y = dens), fill = "green", alpha = 0.4) +
+  geom_area(data = cauda_direita, aes(x = z, y = dens), fill = "green", alpha = 0.4) +
+  geom_vline(xintercept = c(-z_cal, z_cal), linetype = "dashed") +
+  annotate("text", x = -z_cal-0.2, y = 0.025, label = "p/2",color= "black") +
+  annotate("text", x = z_cal +0.2, y = 0.025, label = "p/2",color= "black") +
+  labs(title = "Ilustraçãodo valor-p (prob. erro tipo I) em um teste bicaudal, Z ~ N(0,1)",
+    x = "z",
+    y = "Densidade") +
+  theme_minimal()
+```
+
+**Distribuição da estatística $t$**
+
+Agora vamos investigar empiricamente a distribuição da estatística $t$ quando, por exemplo, a amostra é composta por observações independentes de uma variável com distribuição de Bernoulli, com parâmetro $p=0,1$. A ideia aqui é observar que a distribuição empírica do teste $t$ aproxima-se da distribuição Normal Padrão para amostras suficientemente grandes. Para tanto, primeiro simularemos 10 mil amostras com 300 observações. Depois, para cada amostra, calcularemos a estatística $t$ para a hipótese nula $H_0:\mu=0,1$ contra a hipótese alternativa $H_1:\mu\neq0,1$. Com base nessas 10 mil estatísticas calculadas, construiremos um gráfico da densidade empírica do teste para compará-la à Normal. Por fim, calcularemos o valor-p do teste bicaudal a partir da estatística $t$ obtida em uma única amostra.
+
+```{r}
+set.seed(2025) #para reprodutibilidade
+
+#Parâmetros
+
+n <- 300
+rep <- 10000
+p <- mean_h0 <- 0.1
+
+# Simulação das estatísticas t sob H0
+
+tstatistics <-replicate(rep,{
+  amostra <-sample(0:1, size= n, prob= c(1-p,p), replace= TRUE)
+  (mean(amostra)-p) /sqrt(var(amostra) / n)
+})
+
+# statística t calculada
+
+amostra_obs <- sample(0:1, size = n, prob = c(1 - p, p), replace= TRUE)
+media_obs <- mean(amostra_obs)
+se_obs <- sqrt(media_obs * (1 - media_obs) / n)
+(t_cal <- (media_obs - mean_h0)/ se_obs)
+(p_val <-2 * pnorm(-abs(t_cal)))
+
+# Densidade empírica
+
+densidade <-density(tstatistics, from = -4, to = 4)
+dens_df <-tibble(x = densidade$x, y = densidade$y)
+cauda_esq <- dens_df |>filter(x <= -abs(t_cal))
+cauda_dir <- dens_df |>filter(x >= abs(t_cal))
+
+ggplot() +
+  geom_line(data= dens_df, aes(x = x, y = y, color = "Estatísticat"), size = 1.2) +
+  geom_area(data= cauda_esq, aes(x = x,y = y), fill = "steelblue", alpha = 0.4) +
+  geom_area(data= cauda_dir, aes(x = x, y = y), fill = "steelblue", alpha = 0.4) +
+  stat_function(fun = dnorm,aes(color = "NormalPadrão"), linetype = "dashed", size = 1.2)+
+  geom_vline(xintercept= c(-abs(t_cal), abs(t_cal)), linetype = "dashed", color = "black", size = 0.9) +
+  annotate("text",
+            x = abs(t_cal) + 1.4,
+            y = max(dens_df$y) * 0.5,
+            label = sprintf("tcal=%.2f\np=%.3f", t_cal, p_val),
+            hjust = 0, vjust = 1.5, size = 4) +
+  scale_color_manual(values= c("Estatísticat" = "steelblue", "NormalPadrão" = "red")) +
+  labs(
+    title= "Distribuição empírica da estatística t com representação da área de rejeição
+    \nda hipóte nula em um teste bicaudal (n = 300)",
+    x= "Estatística t",
+    y= "Densidade",
+    color= NULL
+  ) +
+  xlim(-4,4) +
+  theme_minimal()
+```
+
+A estatística $t$ calculada, ou simplesmente o $t$ calculado, é $0,37$. A probabilidade acumulada correspondente a $|t_{cal}|=0,37$ resulta no valor-p do teste. Por definição,
+
+$$
+p = 2\times\Pr(t>|t_{cal}|)
+= 2\times\Phi(-|t_{cal}|)
+$$
+
+Disso, com $t_{cal} = 0,374066$, tem-se que:
+
+$$
+p = 2\times\Phi(-0,374066)
+= 2\times0,3541776
+= 0,7083552
+$$
+
+Portanto, o valor-p é aproximadamente $0,71$. Assim, não há evidência estatística para rejeitar $H_0$ em favor de $H_1$ nos níveis de significância convencionais ($p < 0,1$).
+
+## Regra de decisão em um teste de hipóteses
+
+Primeiro, estabelecemos o nível de significância do teste. Convencionalmente, utiliza-se 5% ($\alpha = 0,05$). Observe que, ao fixarmos $\alpha = 0,05$ para rejeição da hipótese nula, estamos assumindo 5% de probabilidade de erro tipo I.
+
+Rejeita-se $H_0$ se o valor calculado da estatística do teste for maior que o valor crítico (isto é, o valor teórico da distribuição da estatística sob $H_0$). Em um teste bicaudal, isso ocorre se $|t_{cal}| > t_{crítico}$.
+
+De forma equivalente, quando os cálculos são realizados em computador, rejeita-se $H_0$ se o valor-p for menor que o nível de significância: $p < \alpha$
+
+Se $p > \alpha$, então não se rejeita $H_0$ ao nível de significância fixado. Isso significa que não foi encontrada evidência estatística suficientemente forte para rejeitar $H_0$ em favor da hipótese alternativa do teste.
+
+**Prática com R: estimação de um modelo de regressão linear múltipla**
+
+Seja uma variável dependente $𝑌$ gerada por
+
+$$
+Y = 1 + 2X + 7Z + u,
+\qquad
+u \sim \mathcal{N}(0,1)
+$$
+
+O nosso objetivo aqui é estimar o modelo por Mínimos Quadrados Ordinários (MQO) para
+verificar a precisão das estimativas dos coeficientes quando o modelo está corretamente especificado. Especificamente, queremos verificar a capacidade do teste $t$ de detectar os verdadeiros efeitos.
+
+```{r}
+set.seed(2025) # para reprodutibilidade
+
+# Simulação dos valores das variáveis explicativas
+
+n <- 100 # tamanho da amostra
+x <- rnorm(n)
+z <- rnorm(n)
+
+# Simulação dos valores da variável dependente
+
+y <- 1 + 2 * x + 7 * z + rnorm(n)
+
+# Estimação por MQO
+
+modelo <- lm(y ~ x + z)
+summary(modelo)
+```
+
+Conclui-se que o estimador MQO apresenta alta precisão, o que significa que as estimativas dos três parâmetros são precisas. O teste $t$ demonstra elevado poder para detectar os verdadeiros efeitos causais utilizados na simulação, isto é, $\beta_1=2$ e $\beta_2=7$.
+
+## Testes $t$
+
+### Teste $t$ para a diferença entre médias de duas populações
+
+**Assumindo variâncias iguais**
+
+As hipóteses nula e alternativa do teste $t$ de duas amostras (*Two Sample $t$-test*) são, respectivamente, $H_0:\mu_1=\mu_2$ e $H_1:\mu_1\neq\mu_2$. A estatística $t$ com variância agrupada (*pooled variance*), utilizada nesse tipo de teste para avaliar $H_0:\mu_1-\mu_2=\theta=0$ (isto é, que a verdadeira diferença entre as médias populacionais é $\theta$), é definida por:
+
+$$
+t=
+\frac{(\bar{X}_1-\bar{X}_2)-\theta}
+{s\sqrt{\frac{1}{n_1}+\frac{1}{n_2}}}
+\sim t_{n_1+n_2-2}
+$$
+
+em que $\bar{X}_j$ representa a média da amostra do grupo $j$ ($j=1,2$), e $s^2$ representa a variância combinada dos dois grupos, dada por:
+
+$$
+s^2=
+\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}
+{n_1+n_2-2}
+$$
+
+Na prática a seguir, simularemos dados populacionais independentes de vendas para dois
+grupos de vendedores (grupos 1 e 2), com médias e variâncias distintas. Inicialmente, por suposto desconhecimento, assumiremos que as variâncias são iguais. Essa hipótese será posteriormente relaxada.
+
+```{r}
+set.seed(2025) # para reprodutibilidade
+
+# Parâmetros
+
+n <- 50
+media_g1 <- 10
+media_g2 <- 12
+sd_g1 <- 10
+sd_g2 <- 20
+
+# Dados simulados
+
+grupo <- rep(0:1, each = n)
+vendas <- c(rnorm(n, mean = media_g1, sd = sd_g1),
+rnorm(n, mean = media_g2, sd = sd_g2))
+
+# Teste t de comparação de médias
+
+t.test(vendas ~ grupo, var.equal = TRUE) # variâncias iguais
+```
+
+**Assumindo variâncias diferentes**
+
+A estatística do teste $t$ para a diferença entre médias de duas populações, quando se
+assume que as variâncias são distintas (*Welch Two Sample t‑test*), é definida por:
+
+$$
+t=
+\frac{(\bar{X}_1-\bar{X}_2)-\theta}
+{\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}}
+\sim t_{n_1+n_2-2}
+$$
+
+com graus de liberdade aproximados pela fórmula de *Welch–Satterthwaite*, dada por:
+
+$$
+gl=
+\frac{
+\left(\dfrac{s_1^2}{n_1}+\dfrac{s_2^2}{n_2}\right)^2
+}{
+\dfrac{\left(s_1^2/n_1\right)^2}{n_1-1}
++
+\dfrac{\left(s_2^2/n_2\right)^2}{n_2-1}
+}
+$$
+
+Aplicaremos o mesmo teste t aos dados de vendas simulados, mas, neste caso, relaxando
+a hipótese de igualdade das variâncias entre os grupos 1 e 2.
+
+```{r}
+# Teste t de comparação de médias
+
+t.test(vendas ~ grupo, var.equal = FALSE) # variâncias diferentes
+```
+
+###  Equivalência entre o teste *t* para diferença de médias e a regressão linear com variável *dummy* de grupos
+
+Também podemos testar se duas populações independentes têm médias diferentes utilizando uma regressão com variável *dummy*, definida pelos valores 0 e 1. Observe-se que, no caso de uma regressão linear simples, isso é equivalente ao teste $t$ para a diferença entre médias de duas populações independentes, admitindo-se igualdade de variâncias.
+
+Seja a função de regressão amostral definida por:
+
+$$
+Y=\beta_0+\beta_1X+u
+$$
+
+em que $Y$ é a variável dependente (por exemplo, as vendas), $X$ é uma variável *dummy* (0 ou 1) e $u$ é o erro aleatório. Observe-se que $\beta_0$ representa a média do grupo 0, ao passo que $\beta_1$ corresponde à suposta diferença entre as médias dos dois grupos.
+
+Aqui também, assim como nos testes $t$ de comparação de médias, a hipótese alternativa afirma que a verdadeira diferença entre as médias dos dois grupos não é igual a zero. Formalmente, testa-se:
+
+$$
+H_0:\beta_1=0
+\qquad \text{vs.} \qquad
+H_1:\beta_1\neq0
+$$
+
+Na prática a seguir, grupo é uma variável *dummy* que assume o valor zero para as cin
+quenta observações do grupo 1 e um para as observações do grupo 2. Portanto, o coeficiente estimado da *dummy* representa a diferença entre as médias dos grupos, e o teste $t$ avalia sua significância estatística.
+
+```{r}
+# Teste t de comparação de médias usando regressão linear simples
+
+reg_dummies <- lm(vendas ~ grupo)
+summary(reg_dummies)
+2*(pt(0.848, df=98, lower.tail = FALSE))
+```
+
+## Teste $F$ na regressão linear múltipla
+
+Aplicamos o teste F no modelo de regressão linear múltipla, principalmente, para avaliar
+a **significância global do modelo**. Essencialmente, o teste busca responder se pelo menos um dos regressores contribui para explicar a variabilidade da variável dependente. Formalmente, esse tipo de teste $F$ avalia a hipótese nula:
+
+$$
+H_0:\beta_1=\beta_2=\cdots=\beta_k=0
+\qquad \text{vs.} \qquad
+H_1:\text{pelo menos um } \beta_j\neq0
+$$
+
+A estatística $F$ para avaliar a significância da regressão linear é definida por:
+
+$$
+F=\frac{SQE/k}{SQR/(n-k-1)}
+$$
+
+em que SQE é a soma dos quadrados explicada, SQR é a soma dos quadrados dos resíduos, $n$ é o número de observações e $k$ é o número de variáveis explicativas (excluído o intercepto). Sob a veracidade da hipótese nula, $F\sim F_{\nu_1=k,\;\nu_2=n-k-1}$.
+
+## Testes $t$ individuais para os parâmetros do modelo
+
+Além do teste $F$, é necessário aplicar testes individuais para cada um dos parâmetros, utilizando o teste $t$. Conforme já vimos em aula anterior, sob a suposição de que a hipótese nula é verdadeira, a estatística desse teste é calculada como:
+
+$$
+t=\frac{\hat{\beta}_j-\beta_{j,0}}
+{SE(\hat{\beta}_j)}
+$$
+
+em que $\hat{\beta}_j$ e $SE(\hat{\beta}_j)$ são, respectivamente, a estimativa do coeficiente e o erro padrão do estimador. 
+
+Essa estatística $t$ é comparada à distribuição $t$ de Student (com $n-k-1$ graus de liberdade) para decidir se a hipótese nula $H_0:\beta_j=\beta_{j,0}$, usualmente com $\beta_{j,0}=0$, pode ser rejeitada em favor da hipótese alternativa $H_1:\beta_j\neq\beta_{j,0}$, ao nível de significância adotado.
+
+**Prática com R: testes $t$ indivisuais e teste $F$ de significância global de um modelo de regressão múltipla**
+
+Estimaremos por MQO uma equação de demanda por cigarros utilizando um conjunto de dados do pacote AER,quecontéminformações anuais dos 48 estados continentais dos EUA entre 1985 e 1995, sobre consumo de cigarros, preços e variáveis econômicas e fiscais. Utilizaremos apenas as observações do cross-section de 1995. Seja o MCRL especificado como:
+
+$$
+\log(packs_i)
+=
+\beta_0
++
+\beta_1\log(price_i)
++
+\beta_2 income_i
++
+\beta_3 taxs_i
++
+u_i
+$$
+
+em que $packs_i$ é o número de maços de cigarros consumidos (ou vendidos) *per capita* no estado $i$, $price_i$ é o preço real médio de um maço de cigarros, $income_i$ é a renda *per capita*, $taxs_i$ é o valor total de impostos sobre cigarros e $u_i$ é o erro aleatório (com as hipóteses do MCRL).
+
+```{r}
+# Dados do pacote AER
+
+utils::data("CigarettesSW", package = "AER")
+
+# Estimação OLS usando o
+
+modelo <- CigarettesSW |>
+  filter(year == 1995) |>
+  lm(log(packs) ~ log(price) + income + taxs, data = _)
+
+summary(modelo)
+```
+
+## Teste $F$ para restrições lineares
+
+Agora vamos realizar um teste de hipótese conjunta, em que a hipótese nula afirma que a
+renda e os impostos não afetam a quantidade vendida de cigarros. Formalmente, vamos testar:
+
+$$
+H_0:\beta_2=\beta_3=0
+\qquad \text{vs.} \qquad
+H_1:\beta_2+\beta_3\neq0
+$$
+
+com uma estatística F definida para comparar o modelo restrito (que não contém as duas variáveis de interesse) ao modelo irrestrito (que contém todas as variáveis da especificação). Formalmente, a estatística do teste é:
+
+$$
+F
+=
+\frac{(SSR_R-SSR_I)/q}
+{SSR_I/(n-k-1)}
+=
+\frac{(R_I^2-R_R^2)/q}
+{(1-R_I^2)/(n-k-1)}
+$$
+
+em que $SSR_R$ e $SSR_I$ são, respectivamente, as somas dos quadrados dos resíduos dos modelos restrito e irrestrito; $R_R^2$ e $R_I^2$ são, respectivamente, os coeficientes de determinação desses mesmos modelos; $q$ é o número de restrições impostas no modelo restrito, $n$ é o número de observações da amostra e $k$ é o número de regressores do modelo irrestrito.
+
+Sob a veracidade da hipótese nula, assumindo que os erros são homocedásticos e que seguem uma distribuição Normal, tem-se que
+
+$$
+F\sim F_{q,n-k}.
+$$
+
+**Prática com R: teste F de restrições lineares**
+
+```{r}
+# Teste da hipótese: beta_1 = beta_2 = 0
+
+car::linearHypothesis(modelo, c("income = 0", "taxs = 0"))
+```
+
+## Testes de diagnósticos nos resíduos da regressão do Modelo Clássico de Regressão Linear
+
+Os testes formais sobre os resíduos complementam a análise gráfica preliminar, baseando-se em estatísticas de teste e hipóteses nula e alternativa objetivamente definidas.
+
+Como já vimos, o termo de erro aleatório $𝑢$ do MCRL,
+
+$$
+Y=\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k+u
+$$
+
+é estruturado a partir de um conjunto de hipóteses. Abreviadamente, $u\sim\mathcal{N}(0,\sigma^2)\ \text{iid}$.
+
+A validade das inferências no modelo de regressão linear depende da sustentação dos pressupostos sobre os erros $u$. A análise dos resíduos $\hat{u}_i$, que são as correspondências empíricas desses erros, permite verificar empiricamente a adequação dos pressupostos assumidos.
+
+Como exemplos de testes de hipóteses, vamos testar as hipóteses de homocedasticidade e de normalidade dos erros do modelo de regressão estimado anteriormente com o banco de dados de vendas de cigarros (`CigarettesSW`).
+
+**Prática com R: teste de homocedasticidade**
+
+A análise dos resíduos estimados ($\hat{u}_i$) permite verificar empiricamente a hipótese de homocedasticidade dos erros. Conforme já vimos e aprofundaremos nas aulas sobre o MCRL, o teste Breusch-Pagan testa a hipótese nula de que a variância dos erros é constante contra a hipótese alternativa de que ela varia sistematicamente com uma ou mais variáveis explicativas do modelo. Formalmente, testa-se:
+
+$$
+H_0:\operatorname{Var}(u_i)=\sigma^2 \ \text{(homocedasticidade)}
+\qquad\text{vs.}\qquad
+H_1:\operatorname{Var}(u_i)\neq\sigma^2 \ \text{(heterocedasticidade)}
+$$
+
+Sob $H_1$, a $\operatorname{Var}(u_i)$ não pode ser assumida como constante para todas as observações. O teste consiste em estimar uma regressão auxiliar com os resíduos ao quadrado do modelo ajustado, a fim de verificar se a variância dos erros depende sistematicamente de uma ou mais variáveis explicativas $X$:
+
+$$
+u_i^2
+=
+\gamma_0
++
+\gamma_1X_{1i}
++\cdots+
+\gamma_kX_{ki}
++
+v_i
+$$
+
+A estatística de teste Breusch-Pagan é obtida a partir do coeficiente de determinação ($R^2$) da regressão auxiliar, multiplicado pelo tamanho da amostra ($n$). Essa estatística segue, sob a hipótese nula, uma distribuição Qui-quadrado ($\chi^2$) com $k$ graus de liberdade, onde $k$ corresponde ao número de variáveis explicativas incluídas na regressão auxiliar.
+
+```{r}
+# Teste Breusch-Pagan (para homocedasticidade)
+
+lmtest:: bptest(modelo)
+```
+
+**Prática com R: testes de normalidade**
+
+Ainda, como exemplos de aplicação de testes de hipótese, destacam-se dois testes clássicos de normalidade: o teste *Shapiro-Wilk* e o teste *Jarque-Bera*. Em ambos, a hipótese nula é que a variável segue uma distribuição Normal. No caso específico do MCRL, a hipótese nula corresponde à suposição de que os erros do modelo apresentam distribuição Normal.
+
+```{r}
+# Teste Shapiro–Wilk para normalidade
+
+shapiro.test(modelo$residuals)
+
+# Teste Jarque-Bera para normalidade
+
+tseries::jarque.bera.test(modelo$residuals)
+
+# Resíduos do modelo estimado
+
+residuos <- residuals(modelo)
+
+# Densidade empírica
+
+ggplot(tibble(residuos), aes(x = residuos)) +
+  geom_density(color = "blue", size = 1) +
+  xlim(mean(residuos) + c(-4, 4) * sd(residuos)) +
+  labs(
+    title = "Densidade empírica dos erros estimados (resíduos)",
+    x = "Resíduos",
+    y = "Densidade"
+  ) +
+  theme_minimal()
+```
+
+## Intervalo de Confiança (IC)
+
+Quando tratamos dos estimadores nas aulas anteriores, ainda que tenhamos discutido a **precisão do estimador**, apresentamos apenas a **estimação pontual**, que consiste em atribuir um único valor ao estimador e, consequentemente, obter uma única estimativa para o parâmetro. No entanto, estimativas pontuais não permitem avaliar a magnitude do erro à qual estamos sujeitos ao utilizar determinado estimador. Para isso, construímos intervalos de confiança (ICs) para os parâmetros, com base na **distribuição amostral do estimador pontual**.
+
+Na prática, ao determinarmos um intervalo de confiança para um parâmetro, como por exemplo $\mu_Y$, a partir do seu estimador ($\bar{Y}$), estamos realizando uma **estimação por intervalo** da média populacional. Assim como é comum fixar o nível de significância em $\alpha=0,05$, também é usual construir intervalos com 95% de confiança (em geral, o padrão adotado nos **softwares estatísticos**) para os parâmetros de interesse.
+
+### Elementos de um intervalo de confiança
+
+Vimos, em aula anterior, que podemos estimar a média populacional $\mu$ por meio do estimador não viesado $\bar{Y}$, aplicado a uma amostra de tamanho $n$. De acordo com o Teorema Central do Limite (TLC), o erro associado ao uso desse estimador possui distribuição aproximadamente Normal, mesmo quando a variável $Y$ não segue uma distribuição Normal. Esse desvio em relação ao verdadeiro valor do parâmetro é dado por:
+
+$$
+\bar{Y}-\mu \sim \mathcal{N}\left(0,\sigma_{\bar{Y}}^2\right)
+$$
+
+O desvio padrão correspondente, conhecido como erro padrão do estimador, é dado por:
+
+$$
+\sigma_{\bar{Y}}=\frac{\sigma}{\sqrt{n}}
+$$
+
+A partir da definição desse componente e de sua distribuição aproximada, podemos determinar a probabilidade $\gamma$ de cometermos erros dentro de certos limites. Por exemplo, ao utilizarmos um coeficiente de confiança $\gamma=0,95$, determinamos o valor crítico da distribuição Normal Padrão $z(\gamma)=z_{\alpha/2}$, em que $\alpha$ representa o nível de significância adotado. Nesse caso, temos que:
+
+$$
+\Pr\left(
+-z_{\alpha/2}
+<
+\frac{\bar{Y}-\mu}{\sigma/\sqrt{n}}
+<
+z_{\alpha/2}
+\right)
+=
+1-\alpha
+=
+\gamma
+$$
+
+Para $\gamma = 0,95$, tem-se que:
+
+$$
+\Pr\left(
+\left|\bar{Y}-\mu\right|
+<
+1,96\,\sigma_{\bar{Y}}
+\right)
+=
+0,95
+$$
+o que pode ser reescrito como:
+
+$$
+\Pr\left(
+-1,96\,\sigma_{\bar{Y}}
+<
+\bar{Y}-\mu
+<
+1,96\,\sigma_{\bar{Y}}
+\right)
+=
+0,95
+$$
+
+Com $\gamma = 0,95$, podemos reescrever essa expressão para isolar $\mu$ e, assim, obter a definição formal de um intervalo de 95% confiança para a média populacional.
+
+$$
+\Pr\left(
+\bar{Y}-1,96\,\sigma_{\bar{Y}}
+<
+\mu
+<
+\bar{Y}+1,96\,\sigma_{\bar{Y}}
+\right)
+=
+0,95
+$$
+
+Portanto, a definição formal do intervalo de 95% de confiança para $\mu$, com variância
+populacional conhecida, é:
+
+$$
+IC(\mu;\gamma=0,95)
+=
+\left[
+\bar{Y}
+-
+z_{\alpha/2}\times\frac{\sigma}{\sqrt{n}},
+\;
+\bar{Y}
++
+z_{\alpha/2}\times\frac{\sigma}{\sqrt{n}}
+\right]
+$$
+
+Observe que o IC é simétrico em torno da estimativa pontual $\bar{Y}$ e possui amplitude total determinada pelo erro padrão do estimador multiplicado pelo quantil teórico (ou valor crítico) da distribuição Normal Padrão. A definição do intervalo mostra que sua amplitude é uma medida da precisão da estimativa do parâmetro populacional, captada pelo desvio padrão do estimador, $\sigma_{\bar{Y}}$.
+
+Todavia, na prática, o valor de $\sigma_{\bar{Y}}$ também é desconhecido. Assim, como vimos em aulas anteriores, é necessário utilizar como estimativa o erro padrão da média amostral, denotado por $\hat{\sigma}_{\bar{Y}}$. Nesse caso, o IC torna-se uma medida ainda mais informativa da precisão do estimador, pois passa a incorporar também a variabilidade do próprio $\hat{\sigma}_{\bar{Y}}$, que, por ser um estimador, assume valores diferentes para cada amostra.
+
+Ressalta-se que o erro padrão é uma característica da distribuição amostral do estimador, representando a incerteza associada ao estimador. Portanto, o erro padrão não é uma medida da incerteza da estimativa em si, mas sim do procedimento utilizado para obtê-la.
+
+Deixando $SE(\bar{Y})$ ser um estimador para $\sigma_{\bar{Y}}$, o intervalo de 95% de confiança ($\alpha=0,05$) é definido por:
+
+$$
+IC(\mu;\gamma=0,95)
+=
+\left[
+\bar{Y}
+-
+1,96\times\frac{\sigma}{\sqrt{n}},
+\;
+\bar{Y}
++
+1,96\times\frac{\sigma}{\sqrt{n}}
+\right]
+$$
+
+Note-se que um $IC(\gamma\%)$ é, essencialmente, um conjunto de hipóteses nulas que não rejeitaríamos em um teste de hipótese bicaudal a um certo nível de significância $\alpha$, isto é, $1-\gamma$. 
+
+Destaca-se que os valores da Normal Padrão para $\gamma=0,99$ e $\gamma=0,90$ são, respectivamente, $2,576$ e $1,645$. Vale lembrar, ainda, que devemos utilizar os valores críticos da distribuição $t$ de Student quando se trata de uma amostra pequena. Observe, na prática em R a seguir, a rápida aproximação da distribuição $t$ à Normal à medida que o número de graus de liberdade $(n-1)$ aumenta.
+
+**Prática com R: quantis da Normal Padrão e da t de Student para intervalos de 99%,
+95% e 90% de confiança**
+
+```{r}
+# Níveis de significância e graus de liberdade
+
+alfa <- c(0.01, 0.05, 0.10) # 1- alpha = gamma
+gl <- c(10, 30, 50, 100, 150, 200, 1000) # graus de liberdade
+
+# Valores críticos da normal padrão (Z)
+
+valores_z <- qnorm(1- alfa / 2)
+names(valores_z) <- sprintf("Z (%.0f%%)", (1- alfa) * 100)
+print(valores_z, digits=3)
+
+# Valores críticos da t de Student para diferentes g.l.
+
+valores_t <- sapply(gl, function(g) qt(1- 0.05 / 2, df = g))
+names(valores_t) <- sprintf("gl = %d", gl)
+print(valores_t, digits=3)
+```
+
+### A natureza probabilística do intervalo de confiança
+
+O que significa um intervalo de confiança de 95%? A resposta não é trivial, pois, por definição, ICs são variáveis aleatórias. Na abordagem frequentista, um IC(95%) é um procedimento que, em um número suficientemente grande de repetições (o que, na prática, implica muitas estimativas), produziria intervalos que contêm o verdadeiro parâmetro em 95% das amostragens.
+
+Portanto, um IC é um intervalo aleatório construído para conter o parâmetro populacional desconhecido (que é fixo) com uma certa probabilidade. Logo, não se trata de um intervalo para a estimativa produzida pelo estimador, a qual, por definição, é conhecida após a estimação com os dados amostrais.
+
+Na realidade, porém, a estimação de um intervalo de confiança é feita a partir de uma única amostra da população. Seu nível de confiança diz respeito ao desempenho do procedimento em um número suficientemente grande de repetições com amostras independentes. Portanto, trata-se de um procedimento de estimação intervalar cuja frequência de cobertura do verdadeiro parâmetro é de aproximadamente 95%.
+
+A seguir, fazemos uma simulação com o intuito de ilustrar o conceito frequentista da estimação intervalar (e também dos testes de hipóteses) com base em amostras repetidas, ou seja, na ideia de que o experimento pode ser repetido um número suficientemente grande de vezes.
+
+Nesta prática com R, construiremos intervalos de 95% de confiança para a média populacional a partir de 10.000 amostras aleatórias de tamanho $n=100$, extraídas de uma mesma população com distribuição Normal de parâmetros conhecidos: média $\mu=10$ e desvio padrão $\sigma=2$.
+
+A ideia é, com base nas 10.000 repetições, estimar a frequência empírica de cobertura do intervalo, tanto quando a hipótese nula é verdadeira quanto quando ela é falsa. Faremos, ainda, um gráfico com os 100 primeiros intervalos para observar visualmente quais deles não contêm o verdadeiro valor da média e, consequentemente, resultaram na rejeição da hipótese nula.
+
+```{r}
+set.seed(2025) # para reprodutibilidade
+
+# Parâmetros
+
+n_amostra <- 100
+n_repet <- 10000
+media_pop <- 10
+dp_pop <- 2
+
+limites_ic <- matrix(NA, nrow = n_repet, ncol = 2)
+valor_p_mu10 <- numeric(n_repet)
+valor_p_mu95 <- numeric(n_repet)
+
+teste <- function(amostra, media_h0) {
+  resultado <- t.test(amostra, mu = media_h0)
+  list(ic = resultado$conf.int, p = resultado$p.value)
+}
+
+# Simulações dos 10.000 ICs
+
+for (i in 1:n_repet) {
+  dados <- rnorm(n_amostra, mean = media_pop, sd = dp_pop)
+  teste_10 <- teste(dados, media_h0 = 10) # Ho é verdadeira
+  teste_95 <- teste(dados, media_h0 = 9.5) # Ho é falsa
+  limites_ic[i, ] <- teste_10$ic
+  valor_p_mu10[i] <- teste_10$p
+  valor_p_mu95[i] <- teste_95$p
+}
+
+#Regra de decisão (rejeição da hipótese nula)
+
+rejeita_mu10 <-valor_p_mu10 <=0.05
+rejeita_mu95 <-valor_p_mu95 <=0.05
+
+# Frequência de rejeição (enão rejeição) da Ho
+
+table(rejeita_mu10)
+table(rejeita_mu95)
+
+# Gráfico dos 100 primeiros intervalos de confiança
+
+dados_ic <- tibble(
+  id = 1:100,
+  limite_inf = limites_ic[1:100, 1],
+  limite_sup = limites_ic[1:100, 2],
+  rejeita_mu10 = rejeita_mu10[1:100],
+  rejeita_mu95 = rejeita_mu95[1:100]
+) |>
+  pivot_longer(
+    cols = starts_with("rejeita_"),
+    names_to = "hipotese",
+    values_to = "rejeita"
+  ) |>
+  mutate(
+    hipotese = case_when(
+      hipotese == "rejeita_mu10" ~ "H0: média = 10 (verdadeira)",
+      hipotese == "rejeita_mu95" ~ "H0: média = 9,5 (falsa)"
+    ),
+    hipotese = factor(
+      hipotese,
+      levels = c(
+        "H0: média = 10 (verdadeira)",
+        "H0: média = 9,5 (falsa)"
+      )
+    ),
+    decisao = ifelse(rejeita, "Rejeitada", "Não rejeitada")
+  )
+
+ggplot(dados_ic, aes(
+  y = id,
+  xmin = limite_inf,
+  xmax = limite_sup,
+  color = decisao
+)) +
+  geom_errorbarh(height = 0.6, linewidth = 1) +
+  geom_vline(
+    aes(xintercept = ifelse(
+      hipotese == "H0: média = 10 (verdadeira)", 10, 9.5
+    )),
+    linetype = "dashed",
+    color = "black"
+  ) +
+  facet_wrap(~ hipotese, ncol = 2) +
+  scale_color_manual(
+    values = c(
+      "Rejeitada" = "red",
+      "Não rejeitada" = "#7FB3D5"
+    )
+  ) +
+  labs(
+    title = "Intervalos de confiança de 95% nas primeiras 100 amostras",
+    x = "Média",
+    y = "Amostra nº",
+    color = "Hipótese nula"
+  ) +
+  theme_minimal() +
+  theme(strip.text = element_text(face = "bold"))
+```
+
+### Relação entre nível de confiança e sua amplitude
+
+Na prática seguinte, geramos uma amostra aleatória com 100 observações extraídas de uma população com distribuição Normal, com média $\mu=10$ e desvio padrão $\sigma=10$. Em seguida, construímos intervalos de confiança para a média populacional com níveis de confiança de 90%, 95% e 99%, utilizando a função de teste $t$, `t.test`. O objetivo é avaliar a precisão dos intervalos construídos e observar como sua amplitude aumenta à medida que o nível de confiança $\gamma$ é elevado.
+
+**Prática no R: intervalos para diferentes níveis de confiança**
+
+```{r}
+set.seed(2025) #parareprodutibilidade
+
+# Simulando os dados da amostra
+
+dados <- rnorm(n= 100, mean= 10, sd= 10)
+
+# Intervalo de confiança para níveis de confiança diferentes
+
+ic_90<-t.test(dados, conf.level= 0.90)$conf.int
+ic_95<-t.test(dados, conf.level= 0.95)$conf.int #defaut
+ic_99<-t.test(dados, conf.level= 0.99)$conf.int
+
+sprintf("IC 90%%:[%.2f;%.2f]",ic_90[1],ic_90[2])
+sprintf("IC 95%%:[%.2f;%.2f]",ic_95[1],ic_95[2])
+sprintf("IC 99%%: [%.2f ; %.2f]", ic_99[1], ic_99[2])
+```
+
+### Intervalos de confiança na análise econométrica
+
+No caso dos parâmetros do MCRL,
+
+$$
+Y=\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k+u,
+\qquad
+u\sim\mathcal{N}(0,\sigma^2)\ \text{iid}.
+$$
+
+o intervalo de 95% de confiança é:
+
+$$
+IC(\beta_j;\gamma=0,95)
+\equiv
+\hat{\beta}_j
+\pm
+1,96\times SE(\hat{\beta}_j)
+$$
+
+Observe que, se a estimativa do intervalo de 95% de confiança para um certo parâmetro $\beta_j$ contiver o valor zero, então não se rejeita a hipótese nula $H_0:\beta_j=0$ ao nível de significância de 5%. Assim, o IC também nos permite avaliar se há relação estatisticamente significativa entre $X$ e $Y$.
+
+Ao contrário, se o valor zero não estiver contido no intervalo de 95% de confiança, rejeita-se a hipótese nula em favor da hipótese alternativa $H_1:\beta_j\neq0$, ao nível de significância de 5%.
+
+**Prática no R: ICs para os parâmetros do MCRL**
+
+```{r}
+# Dados do pacote AER
+
+utils::data("Journals", package = "AER")
+
+# Variáveis da especificação do modelo
+
+dados <- Journals[, c("subs", "price", "citations")]
+dados$price_cit <- dados$price / dados$citations # preço/citação
+dados$subs <- dados$subs
+
+# Estimação por MOQ (forma funcional log-log)
+
+modelo <- lm(log(subs) ~ log(price_cit), data = dados)
+summary(modelo)
+
+confint(modelo) # IC(95%)
+confint(modelo, level = 0.99) # IC(99%)
+confint(modelo, level = 0.90) # IC(90%)
+```
+
+## Além da significância estatística: revisando o uso do valor-p
+
+Ronald A. Fisher e seus contemporâneos formalizaram o critério de decisão baseado no valor-p no início do século XX. O clássico trabalho publicado por Fisher em 1925 (*Statistical Methods for Research Workers*) constitui o marco da difusão desse procedimento nas mais diversas áreas do conhecimento.^[Kennedy-Shaffer, L. (2019). Before 𝑝 < 0.05 to beyond 𝑝 < 0.05: Using history to contextualize p-values and significance testing. The American Statistician, 73(Suppl 1), 82–90. https://doi.org/10.1080/00031305.2018.1537891]
+
+A história nos mostra que o limiar ($p=0,05$) se consolidou como uma “regra” na ciência. A Econometria não fugiu à regra. Mas, a escolha do nível de significância máximo para rejeição de uma hipótese nula, em um dado problema real, é claramente arbitrária. Fixar o nível de significância em $\alpha=0,05$ é arbitrário no sentido de que não há uma justificativa para escolher 5% e não 4% ou 6%.
+
+A convenção de fixar 5% se estabeleceu historicamente provavelmente pelo uso mais frequente nos trabalhos publicados, mas poderia ter sido diferente. Devemos deixar de rejeitar a hipótese em um teste se $p=0,059$ simplesmente porque a convenção é $\alpha<0,05$? 
+
+Definir limites como 5% não é uma regra absoluta, mas apenas uma convenção entre os empiristas, bastante sujeita a críticas. O quadro a seguir, alinhado à interpretação proposta por Fisher, pode ser útil como orientação para a conclusão de testes de hipóteses em trabalhos de econometria aplicada.
+
+Portanto, a convenção $\alpha=0,05$, ainda que reconhecidamente arbitrária, serve como um ponto de referência. Todavia, esse valor não deve ser interpretado como um limiar rígido ou mágico entre o que é “certo” ou “errado”. Ressalte-se que, se o valor-p for $0,059$, muito próximo de $0,05$, há uma evidência moderada contra $H_0$, ainda que não considerada suficientemente forte segundo a tradição da abordagem frequentista.
+
+Uma vez que $p$ é um valor contínuo entre 0 e 1, ele não precisa ser necessariamente utilizado de forma dicotômica para rejeitar ou não rejeitar $H_0$. Ademais, um $p=0,049$ não deve ser considerado “prova estatística” mais forte do que um $p=0,059$ simplesmente por estar abaixo de um corte arbitrário.
+
+Nos estudos econométricos, as consequências de um erro tipo I devem ser consideradas na decisão. Em alguns problemas reais, um $p=0,059$ pode ser suficiente se houver consistência teórica, resultados empíricos adicionais ou evidências prévias convergentes.
+
+Na prática econométrica, recomenda-se ir além do uso do valor-p na conclusão de um teste de hipóteses. Devemos considerar o tamanho do efeito, ou seja, a relevância da relação identificada, e, acima de tudo, a plausibilidade teórica e a robustez da estratégia de identificação utilizada para inferência causal a partir de dados observacionais. Recomenda-se, adicionalmente, a apresentação de intervalos de confiança como medida da precisão do estimador utilizado.
+
+Portanto, na prática econométrica, não devemos rejeitar $H_0$ simplesmente com base em um limiar arbitrário de $\alpha=0,01$, $\alpha=0,05$ ou $\alpha=0,10$. Também não devemos deixar de considerar como sugestiva uma evidência com $p=0,109$ só porque o valor-p é ligeiramente maior que o limiar máximo “aceito” na literatura. Devemos interpretar o valor-p como uma medida contínua da força da evidência contra $H_0$, e não como um veredito dicotômico.
+
+Essa discussão será retomada no final desta aula, encerrando o conteúdo de fundamentos de estatística para Econometria.
+
+Vale destacar que, embora o valor-p seja uma medida contínua da força da evidência contra $H_0$, sua interpretação deve ser feita com muito cuidado na análise econométrica. Primeiro, porque a rejeição da hipótese nula não constitui “prova” de que a hipótese alternativa é verdadeira, uma vez que todo teste está sujeito ao erro tipo I. Segundo, porque, na maioria dos estudos econométricos, a significância estatística de uma estimativa não é necessariamente evidência de relação causal entre o regressor de interesse e a variável dependente, ainda que isso possa fazer sentido em alguns casos.
+
+Há motivos bem conhecidos para que “...é fácil depreender que a escolha do nível de significância, em um dado problema, tem muito de arbitrário”.^[@hoffmann2006estatistica] De fato, definir um valor-p (probabilidade do erro tipo I) de 5% como regra de decisão sobre efeito (ou não efeito) de alguma intervenção/tratamento é absolutamente arbitrário, embora esse limiar (valor-p=0,05) tenha se tornado uma convenção nas análises estatísticas em algumas áreas do conhecimento, como é o caso da Econometria.
+
+Entretanto, cabe destacar que há fortes críticas acadêmicas ao uso (e abuso) do limiar 0,05 como critério de decisão de testes de hipóteses, conforme destacado pela revista *Nature* em um editorial de março de 2019. Destacou-se que:
+
+>“É hora de falar sobre abandonar a significância estatística. Olhar além de uma me
+dida muito usada e abusada (o valor-p) tornaria a ciência mais difícil, mas melhor.”^[It’s time to talk about ditching statistical significance. Nature 567, 283 (2019). https://www.nature.com/articles/d41586-019-00874-8]
+
+A *Nature*, após uma piada, apresentou essa importante questão, destacando que a verdade
+não pode ser revelada por um único número (no caso, um valor-p < 0,05). Em seguida, destacou que:
+
+> “…no entanto, este é o trabalho frequentemente atribuído aos valores-p: uma medida
+de quão surpreendente é um resultado, dadas as suposições sobre um experimento,
+incluindo a de que nenhum efeito existe. Se um valor-p cai acima ou abaixo de
+um limite arbitrário demarcando”significância estatística” (como 0,05), decide se
+as hipóteses são aceitas, os artigos são publicados e os produtos são colocados no
+mercado. Mas usar os valores-p como único árbitro do que aceitar como verdade
+também pode significar que algumas análises são tendenciosas, alguns falsos positivos
+são exagerados e alguns efeitos genuínos são negligenciados.” (p. 283; tradução)
+
+O editorial ressalta que uma mudança está a caminho. Três estatísticos (Valentin Amrhein, Sander Greenland e Blake McShane), em um comentário publicado em 21 de março de 2019 na revista^[Amrhein, V.; Greenland, S.; McShane, B. Retire statistical significance. Nature, 567, 307 (2019). https://www.nature.com/articles/d41586-019-00857-9], pedem aos cientistas que **abandonem a significância estatística**. 
+
+Os autores não pedem que os próprios valores-p sejam descartados como uma ferramenta estatística. Em vez disso, eles querem o **fim de seu uso como um limite arbitrário de significância**.
+
+Mais de **800 pesquisadores adicionaram seus nomes como signatários** desse pedido explícito para que os cientistas abandonem a significância estatística como um limite arbitrário para aceitação de resultados. O editorial ressaltou, ainda, que uma série de artigos científicos relacionados está sendo publicada pela *American Statistical Association* (ASA) em sua prestigiada revista *The American Statistician*. “A ferramenta se tornou o tirano”, lamentou-se em um dos artigos publicados.
+
+Wasserstein, Schirm e Lazar (2019)^[Ronald L. Wasserstein, Allen L. Schirm & Nicole A. Lazar (2019) Moving to a World Beyond “𝑝 < 0.05”, The American Statistician, 73:sup1, 1-19. https://doi.org/10.1080/00031305.2019.1583913], usando como base 43 artigos científicos publicados sobre a questão especial que foi colocada pela ASA para discussão científica, mostraram com rigor que estamos nos movendo para um mundo além do valor-p $<0,05$. Isto é, além de um nível de significância estatística de 5% como um “divisor de águas” entre o que é verdadeiro e falso.
+
+Eles listaram várias recomendações sobre o que fazer, mas especialmente sobre o que não fazer. Entre as práticas desaconselhadas em análises estatísticas, recomendam, com base nos 43 artigos revisados, **que não seja mais usado o termo “estatisticamente significante” quando uma hipótese nula for rejeitada a 5% de probabilidade do erro tipo I** (ou seja, rejeitar a hipótese nula sendo ela verdadeira). 
+
+Recomenda-se que esse termo seja abandonado e, mais do que isso, **que a significância estatística seja aposentada** (“*Retire statistical significance*”, no texto).
+
+A Declaração da ASA sobre Valores-p e Significância Estatística começou a nos mover em direção a este mundo.^[Amrhein, V.; Greenland, S.; McShane, B. Retire statistical significance. Nature 567, 307 (2019). 21 March, 2019. https://media.nature.com/original/magazine-assets/d41586-019-00857-9/d41586-019-00857-9.pdf] Wasserstein et al. (2019) destacam:
+
+> “Sejamos claros sobre o que deve parar: nós nunca devemos concluir que há ‘nenhuma diferença’ ou ‘nenhuma associação’ apenas porque um valor-p é maior do que um limite, como 0,05 ou, de forma equivalente, porque um intervalo de confiança inclui o zero. Nem deveríamos concluir que dois estudos entram em conflito porque um teve um resultado estatisticamente significativo e o outro não. Esses erros desperdiçam esforços de pesquisas e desinformam as decisões políticas.” (p. 305–306; tradução)
+
+Wasserstein et al. (2019) deixam bem claro, em seu impactante artigo (443.700 visualizações e 2.077 citações até 03/08/2025), que:
+
+> “Nenhum valor-p pode revelar a plausibilidade, presença, verdade ou importância de uma associação ou efeito. Portanto, um rótulo de significância estatística não significa ou implica que uma associação ou efeito seja altamente provável, real, verdadeiro ou importante. Nem um rótulo de não significância estatística leva à associação ou efeito sendo improvável, ausente, falso ou sem importância. No entanto, a dicotomização em ‘significativo’ e ‘não significativo’ é tomada como um ar de autoridade sobre essas características...” (p. 2; tradução).
+
+Como se vê nessa discussão, a principal crítica é que o excesso de foco em valores-p distorce o entendimento dos resultados científicos, favorecendo interpretações simplistas.
+
+Por fim, destaca-se que a própria diferença entre “significativo” e “não significativo” não é, em si, estatisticamente significativa (Gelman e Stern, 2006).^[Gelman, A., and Stern, H. (2006), “The Difference Between ‘Significant’ and ‘Not Significant’ Is Not Itself Statistically Significant,” The American Statistician, 60, 328–331. https://doi.org/10.1198/000313006X152649]

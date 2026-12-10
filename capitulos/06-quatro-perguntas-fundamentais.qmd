@@ -1,0 +1,59 @@
+# As quatro perguntas fundamentais da economia aplicada
+
+A próxima etapa consiste em entender e aplicar as quatro perguntas fundamentais da econometria aplicada. Primeiro, serão apresentadas as perguntas que todo economista empírico deveria fazer ao estruturar um estudo rigoroso. Em seguida, cada uma delas será discutida com mais cuidado. 
+
+Nesta parte, busca-se compreender o papel dos experimentos ideais e, sobretudo, o que se entende por experimento ideal. Esse conceito é fundamental para a definição da estratégia de identificação, pois ajuda a reconhecer as limitações inerentes à metodologia aplicada na modelagem econométrica. 
+
+Também se busca compreender melhor os tipos de dados, suas vantagens, suas desvantagens e suas limitações. Vale retomar a frase atribuída a Deming: *“Em Deus nós confiamos; todos os outros devem trazer dados”*. Como já ressaltado, porém, não bastam quaisquer dados. São necessários bons dados, com propriedades adequadas à pergunta de pesquisa, para construir conhecimento por meio de evidências estatísticas robustas. 
+
+@angrist2015mastering sintetizaram quatro perguntas fundamentais, ou perguntas frequentes, da economia aplicada. Essas perguntas ajudam a estruturar um estudo econométrico rigoroso. 
+
+A primeira pergunta é: qual é a relação causal de interesse? Saber formular uma boa pergunta é, muitas vezes, mais importante do que saber aplicar uma técnica sofisticada. O papel do economista empírico é formular perguntas causais relevantes, capazes de orientar a construção de bons modelos, a escolha dos dados, a definição da estratégia de identificação e a interpretação dos resultados. 
+
+A segunda pergunta é: qual seria o experimento ideal? Essa pergunta é provocadora porque, na maior parte das aplicações reais, o pesquisador não conseguirá reproduzir o desenho ideal. O mundo é o laboratório, e as pessoas são os sujeitos de análise. Em geral, não há laboratório controlado nem condições experimentais perfeitas. Portanto, o papel do econometrista é aproximar-se, tanto quanto possível, da lógica de um experimento ideal. 
+
+É importante que o economista empírico consiga imaginar, do ponto de vista conceitual, qual seria o experimento ideal na ausência de restrições financeiras, técnicas, institucionais ou éticas. Esse exercício cria um ponto de referência para avaliar o que é possível, e o que não é possível, com os dados disponíveis. 
+
+A terceira pergunta é: qual é a estratégia de identificação? Há diferentes formas de definir essa expressão, que aparece frequentemente em artigos científicos. Em termos simples, a estratégia de identificação é o conjunto de argumentos, hipóteses e procedimentos que permite usar dados, muitas vezes observacionais, para aproximar a lógica de um experimento ideal e sustentar uma interpretação causal. 
+
+Portanto, primeiro é preciso saber qual pergunta causal se deseja responder. Em seguida, é necessário imaginar o experimento ideal. A partir disso, deve-se definir a melhor estratégia possível de implementação empírica, dadas as restrições dos dados disponíveis. A busca por uma estratégia de identificação robusta e factível é um dos grandes desafios do econometrista moderno. 
+
+A quarta pergunta é: qual é o modo de inferência? Trata-se de definir quais procedimentos de estatística inferencial serão utilizados para analisar rigorosamente os resultados dos modelos estimados. 
+
+Nessa etapa, o pesquisador deve decidir como tratar a incerteza associada às estimativas. Isso inclui a escolha dos erros padrão, que podem ser convencionais, robustos, clusterizados ou ajustados de outras formas, dependendo da estrutura dos dados e das hipóteses sobre o termo de erro. O objetivo é avaliar quão confiáveis são os resultados encontrados e qual é a precisão das estimativas. 
+
+Essas quatro perguntas devem guiar a análise econométrica e fazer parte de qualquer projeto voltado à estimação de relações causais robustas, confiáveis e úteis na prática. 
+
+Cabe aqui a frase célebre atribuída a John Tukey: *“É muito melhor ter uma resposta aproximada para a pergunta correta do que uma resposta exata para a pergunta errada”*. Um economista empírico deve ser capaz de formular boas perguntas causais. Essas perguntas orientam a construção do experimento ideal, a escolha dos dados, o desenho da estratégia de identificação e a definição do modo de inferência. A partir disso, torna-se possível produzir evidências estatísticas e teoricamente confiáveis sobre relações causais.
+
+## Estratégia de identificação e o papel do experimento ideal
+
+Ainda sobre experimento ideal e estratégia de identificação, cabe perguntar: pesquisas descritivas são inúteis? Não. Elas têm sua utilidade. Análises descritivas e correlacionais são importantes e, muitas vezes, representam o primeiro passo na construção de conhecimento empírico. 
+
+Um exemplo clássico é a curva de Phillips na macroeconomia. Phillips, na década de 1950, elaborou um diagrama de dispersão com dados e encontrou uma associação negativa entre desemprego e inflação. Essa relação foi estudada ao longo dos anos, formalizada teoricamente e testada empiricamente com diferentes modelos e métodos. 
+
+Portanto, a análise descritiva pode iniciar um campo de investigação. Contudo, quando a pergunta de pesquisa é causal, o núcleo da análise econométrica deve ser a investigação de relações de causa e efeito. 
+
+Em estudos econométricos reais, o experimento ideal é hipotético, mas ajuda a compreender as limitações da estratégia de identificação utilizada para isolar o efeito causal. 
+
+Também é importante refletir sobre o papel do economista empírico. Além da capacidade técnica, é necessário reconhecer as limitações da estratégia de identificação e evitar conclusões mais fortes do que aquelas sustentadas pelos dados e pelo método. Não se deve concluir como se tivesse sido realizado um experimento controlado ideal quando, na verdade, a análise foi conduzida com dados observacionais e métodos de identificação sujeitos a hipóteses.
+
+Mesmo quando há evidência estatística compatível com uma interpretação causal, podem existir fragilidades. Toda escolha metodológica envolve renúncias. Métodos têm vantagens, limitações e hipóteses próprias. O papel do econometrista é fazer a melhor escolha possível, dadas as restrições metodológicas, os dados disponíveis e a pergunta de pesquisa. 
+
+Ao investigar, por exemplo, o efeito da taxa de desemprego sobre a taxa de criminalidade, é necessário construir uma estratégia de identificação que considere variáveis relevantes para a determinação da criminalidade, como desigualdade de renda, pobreza, renda, educação, gastos em segurança pública, presença de armas de fogo, estrutura etária, urbanização e outros fatores. Mesmo assim, o estudo terá limitações, e reconhecê-las é parte essencial da ética do trabalho empírico. 
+
+Em síntese, a estratégia de identificação consiste em usar dados, frequentemente observacionais, para aproximar a comparação que seria obtida em um experimento ideal. Além disso, é preciso considerar que dados observacionais podem conter erros de medida, problemas de seleção, omissões, mudanças metodológicas e limitações de cobertura. A qualidade estatística dos dados é decisiva. 
+
+Como se passa da teoria para a prática? As quatro perguntas funcionam como guia. Primeiro, define-se qual hipótese causal está sendo investigada. Depois, imagina-se o experimento ideal. Em seguida, escolhe-se a estratégia de identificação compatível com os dados disponíveis. Por fim, define-se o modo de inferência adequado para avaliar a incerteza das estimativas. Esse percurso permite transformar uma pergunta teórica em uma análise empírica estruturada, estimável e cientificamente defensável.
+
+## Estratégias e métodos comuns em econometria aplicada
+
+A escolha da estratégia de identificação é um passo fundamental em qualquer estudo de econometria aplicada. Uma das estratégias mais comuns consiste no uso de modelos de regressão com controle para variáveis observáveis relevantes. Nesse caso, a ideia é comparar unidades que diferem na variável explicativa de interesse, mas que sejam semelhantes em outros fatores capazes de afetar o resultado analisado. 
+
+Contudo, controlar variáveis observáveis não significa incluir qualquer conjunto de controles no modelo. É necessário selecionar variáveis teoricamente relevantes e empiricamente adequadas à pergunta de pesquisa. A inclusão de controles deve ser guiada por teoria, conhecimento institucional e compreensão do processo gerador dos dados. 
+
+No termo de erro da regressão devem permanecer apenas os fatores não observados ou não incluídos no modelo que não comprometam a identificação do efeito de interesse. Em termos econométricos, para que a interpretação causal seja defensável, esses fatores não podem estar sistematicamente correlacionados com a variável explicativa de interesse, depois de considerados os controles relevantes. Portanto, o problema central não é simplesmente deixar variáveis no termo de erro, pois isso sempre ocorrerá. O problema é deixar no termo de erro variáveis relevantes que estejam correlacionadas com a variável explicativa de interesse e que também afetem a variável dependente. 
+
+Essa é a lógica do viés de variável omitida. Quando uma variável relevante é omitida e está associada tanto ao regressor de interesse quanto ao resultado analisado, a estimativa pode capturar não apenas o efeito da variável explicativa, mas também parte do efeito da variável omitida. Nesse caso, a comparação deixa de satisfazer, de forma plausível, a condição ceteris paribus.
+
+Por isso, a regressão com controles é uma estratégia útil, mas depende de hipóteses fortes. Ela é mais defensável quando se pode sustentar que, após controlar os fatores observáveis relevantes, as diferenças restantes entre as unidades comparadas não estão sistematicamente associadas ao tratamento, à exposição ou à variável explicativa de interesse. Quando essa hipótese não é plausível, torna-se necessário recorrer a estratégias de identificação mais robustas, como modelos de dados em painel, diferenças em diferenças, variáveis instrumentais, regressão descontínua, pareamento ou controle sintético, conforme a pergunta de pesquisa, os dados disponíveis e o desenho empírico.

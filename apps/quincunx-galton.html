@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quincunx de Galton</title>
+<meta name="claude:search" content="Simulação interativa do quincunx (tabuleiro de Galton): bolas caem por fileiras de pinos e se acumulam em canaletas, formando a distribuição binomial que se aproxima da curva normal. O usuário ajusta o número de fileiras, a probabilidade de desvio e a velocidade, solta bolas uma a uma ou aos milhares e compara o histograma com a Binomial esperada e a aproximação normal. Visual limpo, tipo boletim acadêmico, para projetar em aula de estatística; também conhecido como Galton board ou bean machine.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de aula, sóbrio, preciso — feito para projetar
+   IDEA: o próprio tabuleiro de Galton, pinos de latão e canaletas de madeira, desenhado em traço limpo
+   PICTURE: o tabuleiro animado ocupa a tela; o histograma cresce nas canaletas com as curvas sobrepostas
+   COLOUR and TYPE: branco, tinta #14161a, teal profundo para as bolas, vermelho para a normal; Libre Caslon + Inter
+   LAYOUT: título curto, tabuleiro à esquerda grande, painel de controles e estatísticas à direita; empilha no celular */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7edef);--mute:light-dark(#5b6470,#98a6ac);--rule:light-dark(#dde2e6,#26343b);--teal:light-dark(#0b5d63,#56b8be);--bar:light-dark(#cfe4e5,#1c4347);--red:light-dark(#c4402b,#ff7d64);--panel:light-dark(#f4f7f8,#121c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* embutido no livro: altura pela largura, não pela altura da janela */
+.fig{height:clamp(360px,62vw,640px)}
+</style></head><body>
+
+<style>
+header.band{padding-bottom:8px}
+header h1{font-size:clamp(30px,4vw,46px)}
+header p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;padding-top:12px;background:var(--bg)}
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:clamp(400px,66vh,780px);border:1px solid var(--rule);border-radius:10px;background:var(--bg)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:18px;height:10px;border-radius:2px;display:inline-block}
+aside{background:var(--panel);border-radius:10px;padding:18px;display:grid;gap:16px;align-content:start}
+.ctl label{display:flex;justify-content:space-between;font-weight:500;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:500 15px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;padding:6px 10px}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.pri{background:var(--teal);border-color:var(--teal);color:var(--bg);grid-column:1/-1}
+.chk{display:grid;gap:4px;font-size:15px}
+.chk label{display:flex;gap:9px;align-items:center;min-height:32px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--teal)}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+<header class="band">
+<h1>Quincunx de Galton</h1>
+<p>Em cada uma das <i>n</i> fileiras, a bola desvia para a direita com probabilidade <i>p</i>. A canaleta final é o número de desvios à direita, <i>K</i> ~ Binomial(<i>n</i>, <i>p</i>), que se aproxima da normal quando <i>n</i> cresce.</p>
+</header>
+<section id="stage" class="band">
+ <div>
+  <div class="fig" id="fig"><canvas id="cv" aria-label="Tabuleiro de Galton animado com histograma nas canaletas"></canvas></div>
+  <div class="legend">
+   <span><i class="sw" style="background:var(--bar);border-top:2px solid var(--teal)"></i>Frequência observada</span>
+   <span><i class="sw" style="background:var(--ink);height:4px"></i>Binomial esperada</span>
+   <span><i class="sw" style="background:var(--red);height:3px"></i><span>Normal(<i>np</i>, <i>np</i>(1−<i>p</i>))</span></span>
+  </div>
+ </div>
+ <aside>
+  <div class="ctl"><label for="n"><span>Fileiras de pinos (<i>n</i>)</span> <output id="nO">10</output></label><input type="range" id="n" min="1" max="24" value="10"></div>
+  <div class="ctl"><label for="p"><span>Prob. de desviar à direita (<i>p</i>)</span> <output id="pO">0,50</output></label><input type="range" id="p" min="0.05" max="0.95" step="0.05" value="0.5"></div>
+  <div class="ctl"><label for="sp">Velocidade <output id="spO">4</output></label><input type="range" id="sp" min="1" max="10" value="4"></div>
+  <div class="btns">
+   <button class="pri" id="play">Soltar continuamente</button>
+   <button id="b1">+1 bola</button><button id="b100">+100 bolas</button>
+   <button id="i1k">+1.000 instantâneo</button><button id="i10k">+10.000 instantâneo</button>
+   <button id="rst">Zerar</button><button id="fs">Tela cheia</button>
+  </div>
+  <div class="chk">
+   <label><input type="checkbox" id="cP" checked>Triângulo de Pascal nos pinos</label>
+   <label><input type="checkbox" id="cB" checked>Binomial esperada</label>
+   <label><input type="checkbox" id="cN" checked>Aproximação normal</label>
+  </div>
+  <p class="note">Mudar <i>n</i> ou <i>p</i> zera a contagem. Atalhos: espaço inicia/pausa, 1 solta uma bola, R zera.</p>
+ </aside>
+</section>
+
+<style>
+#stats .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.st{border-top:2px solid var(--ink);padding-top:8px}
+.st b{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.st .v{font-size:clamp(24px,3vw,32px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st .t{font-size:14px;color:var(--mute);white-space:nowrap}
+details{margin-top:18px}summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;min-width:420px}
+th,td{padding:5px 12px;border-bottom:1px solid var(--rule);text-align:right}th{font-weight:500;color:var(--mute)}
+</style>
+<section id="stats" class="band" style="padding-top:0">
+ <div class="grid">
+  <div class="st"><b>Bolas nas canaletas</b><span class="v" id="sN">0</span></div>
+  <div class="st"><b>Média observada</b><span class="v" id="sM">–</span><span class="t" id="tM"></span></div>
+  <div class="st"><b>Variância observada</b><span class="v" id="sV">–</span><span class="t" id="tV"></span></div>
+  <div class="st"><b>Maior |frequência − P(K=k)|</b><span class="v" id="sD">–</span><span class="t">tende a 0 com mais bolas</span></div>
+ </div>
+ <details id="tab"><summary>Tabela de frequências</summary><div class="scroll"><table><thead><tr><th>k</th><th>Observado</th><th>Freq. relativa</th><th>P(K = k)</th><th>Esperado</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+</section>
+
+<style>
+#why .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;max-width:1240px}
+#why h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+#why h3{font-size:17px;margin:0 0 6px}#why p{margin:0;max-width:62ch}
+#why{border-top:1px solid var(--rule)}
+</style>
+<section id="why" class="band">
+ <h2>O que observar</h2>
+ <div class="cols">
+  <div><h3>Duas convergências diferentes</h3><p>Com <i>n</i> fixo, mais bolas fazem o histograma convergir para a Binomial (lei dos grandes números). Com mais fileiras, a própria Binomial padronizada converge para a normal (De Moivre–Laplace, caso do teorema central do limite). Vale separar as duas coisas para os alunos.</p></div>
+  <div><h3>Soma de choques pequenos</h3><p><i>K</i> = <i>X</i>₁ + … + <i>X</i>ₙ, com <i>X</i>ᵢ ~ Bernoulli(<i>p</i>) independentes. Logo E(<i>K</i>) = <i>np</i> e Var(<i>K</i>) = <i>np</i>(1−<i>p</i>), e (<i>K</i> − <i>np</i>)/√(<i>np</i>(1−<i>p</i>)) → N(0,1). É a mesma ideia dos erros de medida de Laplace e Gauss.</p></div>
+  <div><h3>Assimetria e a regra prática</h3><p>Com <i>p</i> = 0,2 e <i>n</i> pequeno, a distribuição é visivelmente assimétrica e a normal erra. Aumentando <i>n</i>, a assimetria some. Daí a regra usual de exigir <i>np</i> ≥ 5 e <i>n</i>(1−<i>p</i>) ≥ 5 para usar a aproximação.</p></div>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
+let n=10,p=.5,speed=4,playing=false,queue=0,N=0,counts=[],balls=[],P=[],G={},C={};
+const fmt=(x,d=3)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const pas=[[1]];for(let r=1;r<=24;r++){const a=[1];for(let k=1;k<r;k++)a.push(pas[r-1][k-1]+pas[r-1][k]);a.push(1);pas.push(a)}
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function col(v){probe.style.color='var('+v+')';return getComputedStyle(probe).color}
+function readColors(){C={ink:col('--ink'),mute:col('--mute'),rule:col('--rule'),teal:col('--teal'),bar:col('--bar'),red:col('--red')}}
+function pmf(){const a=[],q=1-p;let v=Math.pow(q,n);a[0]=v;for(let k=0;k<n;k++){v=v*(n-k)/(k+1)*p/q;a.push(v)}return a}
+function reset(){N=0;counts=new Array(n+1).fill(0);balls=[];queue=0;P=pmf();ui()}
+function geo(){
+ const r=fig.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ const W=r.width,H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const top=12,Hp=H*.56,dx=Math.min((W-28)/(n+1),64),dy=Math.min((Hp-top-34)/n,dx*.95);
+ const pinR=Math.max(1.6,Math.min(4.5,dx*.08)),ballR=Math.max(2.2,Math.min(7,dx*.17)),y0=top+34;
+ const yb0=y0+(n-1)*dy+dy*.6;
+ G={W,H,top,dx,dy,pinR,ballR,y0,yb0,yb1:H-26,cx:W/2};
+}
+const pinX=(r,k)=>G.cx+(k-r/2)*G.dx,pinY=r=>G.y0+r*G.dy;
+function pos(r,k){return r<n?{x:pinX(r,k),y:pinY(r)-G.pinR-G.ballR}:{x:G.cx+(k-n/2)*G.dx,y:G.yb0}}
+function spawn(){balls.push({r:0,k:0,kp:0,t:0})}
+function update(dt){
+ const seg=230/speed;
+ for(const b of balls){b.t+=dt/seg;while(b.t>=1){b.t-=1;if(b.r===n){counts[b.k]++;N++;b.done=true;break}b.kp=b.k;b.k+=Math.random()<p?1:0;b.r++}}
+ balls=balls.filter(b=>!b.done);
+}
+function instant(m){for(let i=0;i<m;i++){let k=0;for(let j=0;j<n;j++)if(Math.random()<p)k++;counts[k]++}N+=m;ui()}
+function draw(){
+ const {W,H,dx,dy,pinR,ballR,y0,yb0,yb1,cx,top}=G;ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle=C.mute;ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(cx-dx*1.7,top);ctx.lineTo(cx-ballR*1.5,y0-pinR-ballR*2.4);ctx.moveTo(cx+dx*1.7,top);ctx.lineTo(cx+ballR*1.5,y0-pinR-ballR*2.4);ctx.stroke();
+ const lab=$('cP').checked&&n<=12&&dx>=28&&dy>=20;
+ ctx.textAlign='center';ctx.font=`${Math.min(11,dx*.3)}px Inter,sans-serif`;
+ for(let r=0;r<n;r++)for(let k=0;k<=r;k++){const x=pinX(r,k),y=pinY(r);ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(x,y,pinR,0,6.2832);ctx.fill();if(lab){ctx.fillStyle=C.mute;ctx.fillText(pas[r][k],x,y+pinR+11)}}
+ const Hb=yb1-yb0-4,sN=Math.max(N,1),mx=Math.max(...P)*sN,mc=Math.max(...counts),S=Math.max(mx,mc)*1.1;
+ ctx.strokeStyle=C.rule;ctx.lineWidth=1.5;ctx.beginPath();
+ for(let k=0;k<=n+1;k++){const x=cx+(k-n/2-.5)*dx;ctx.moveTo(x,yb0);ctx.lineTo(x,yb1)}
+ ctx.moveTo(cx-(n/2+.5)*dx,yb1);ctx.lineTo(cx+(n/2+.5)*dx,yb1);ctx.stroke();
+ for(let k=0;k<=n;k++){const h=counts[k]/S*Hb;if(h<=0)continue;const x=cx+(k-n/2)*dx,w=dx*.78;ctx.fillStyle=C.bar;ctx.fillRect(x-w/2,yb1-h,w,h);ctx.fillStyle=C.teal;ctx.fillRect(x-w/2,yb1-h,w,2)}
+ if($('cN').checked){const mu=n*p,s2=n*p*(1-p),x0=cx-(n/2+.5)*dx,x1=cx+(n/2+.5)*dx;ctx.strokeStyle=C.red;ctx.lineWidth=2.5;ctx.beginPath();
+  for(let x=x0;x<=x1;x+=2){const kx=(x-cx)/dx+n/2,d=Math.exp(-((kx-mu)**2)/(2*s2))/Math.sqrt(6.2832*s2),y=yb1-sN*d/S*Hb;x===x0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
+ if($('cB').checked){ctx.fillStyle=C.ink;for(let k=0;k<=n;k++){const x=cx+(k-n/2)*dx,y=yb1-sN*P[k]/S*Hb,w=Math.max(6,dx*.5);ctx.fillRect(x-w/2,y-1.5,w,3)}}
+ ctx.fillStyle=C.mute;ctx.font='11px Inter,sans-serif';const every=dx>=16?1:dx>=8?2:5;
+ for(let k=0;k<=n;k+=every)ctx.fillText(k,cx+(k-n/2)*dx,yb1+15);
+ ctx.fillStyle=C.teal;
+ for(const b of balls){const a=b.r===0?{x:cx,y:top}:pos(b.r-1,b.kp),z=pos(b.r,b.k),t=b.t;
+  const x=a.x+(z.x-a.x)*t,y=a.y+(z.y-a.y)*t-(b.r>0&&b.r<=n?Math.sin(Math.PI*t)*dy*.28:0);
+  ctx.beginPath();ctx.arc(x,y,ballR,0,6.2832);ctx.fill()}
+}
+function ui(){
+ $('nO').textContent=n;$('pO').textContent=p.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});$('spO').textContent=speed;
+ $('play').textContent=playing?'Pausar':'Soltar continuamente';
+ $('sN').textContent=N.toLocaleString('pt-BR');
+ const mu=n*p,v=n*p*(1-p);
+ $('tM').textContent=' · teórica np = '+fmt(mu);$('tV').textContent=' · teórica np(1−p) = '+fmt(v);
+ if(N>0){let s=0,s2=0,dm=0;for(let k=0;k<=n;k++){s+=k*counts[k];s2+=k*k*counts[k];dm=Math.max(dm,Math.abs(counts[k]/N-P[k]))}
+  const m=s/N,va=N>1?(s2-N*m*m)/(N-1):0;$('sM').textContent=fmt(m);$('sV').textContent=fmt(va);$('sD').textContent=fmt(dm,4)}
+ else{$('sM').textContent='–';$('sV').textContent='–';$('sD').textContent='–'}
+ if($('tab').open){$('tb').innerHTML=counts.map((c,k)=>`<tr><td>${k}</td><td>${c.toLocaleString('pt-BR')}</td><td>${N?fmt(c/N,4):'–'}</td><td>${fmt(P[k],4)}</td><td>${fmt(N*P[k],1)}</td></tr>`).join('')}
+}
+$('n').addEventListener('input',e=>{n=+e.target.value;geo();reset()});
+$('p').addEventListener('input',e=>{p=+e.target.value;reset()});
+$('sp').addEventListener('input',e=>{speed=+e.target.value;ui()});
+$('play').addEventListener('click',()=>{playing=!playing;ui()});
+$('b1').addEventListener('click',()=>queue+=1);
+$('b100').addEventListener('click',()=>queue+=100);
+$('i1k').addEventListener('click',()=>instant(1000));
+$('i10k').addEventListener('click',()=>instant(10000));
+$('rst').addEventListener('click',()=>{playing=false;reset()});
+$('tab').addEventListener('toggle',ui);
+$('fs').addEventListener('click',()=>{const el=$('stage');try{(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen())?.catch?.(()=>{})}catch(e){}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+ if(e.code==='Space'){e.preventDefault();playing=!playing;ui()}else if(e.key==='1')queue+=1;else if(e.key==='r'||e.key==='R'){playing=false;reset()}});
+const ro=new ResizeObserver(geo);ro.observe(fig);
+const mo=new MutationObserver(readColors);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+readColors();geo();reset();
+let last=performance.now(),acc=0,uiT=0;
+function frame(now){const dt=Math.min(50,now-last);last=now;const iv=170/speed;
+ if(playing||queue>0){acc+=dt;const step=queue>0?iv/3:iv;while(acc>=step&&balls.length<700){spawn();acc-=step;if(queue>0)queue--;if(!playing&&queue===0)break}acc=Math.min(acc,step*4)}else acc=0;
+ update(dt);draw();uiT+=dt;if(uiT>150){uiT=0;ui()}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>

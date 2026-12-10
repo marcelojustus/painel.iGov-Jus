@@ -1,0 +1,9 @@
+# Parte III - Experimento Ideal e Fundamentos da Regressão {.unnumbered}
+
+Na Parte I, discutimos a natureza da econometria e estabelecemos uma ideia que orienta toda esta apostila: *o ponto de partida da análise empírica deve ser a pergunta de pesquisa, e não a técnica econométrica*. Vimos que associação estatística não implica causalidade e que uma investigação causal exige definir com clareza o efeito de interesse, imaginar o experimento ideal, formular uma estratégia de identificação compatível com os dados disponíveis e escolher adequadamente o modo de inferência. A Parte II forneceu a base estatística necessária para avançarmos nessa direção.
+
+Esta terceira parte retoma esses princípios para apresentar os *fundamentos da econometria moderna. O objetivo é compreender como a lógica do *ceteris paribus pode ser formalizada e aproximada empiricamente. Começamos pelo modelo de resultados potenciais, que explicita o contrafactual e permite definir com precisão o efeito causal e o problema de seleção. Em seguida, estudamos por que a atribuição aleatória constitui a referência para a identificação causal e como a regressão pode ser utilizada na análise de experimentos. 
+
+A discussão avança então para dados observacionais, nos quais a comparabilidade entre unidades não é garantida pelo desenho. Nesse contexto, a regressão é apresentada tanto como uma ferramenta para descrever relações estatísticas, por meio da função de esperança condicional, quanto como instrumento potencial de identificação causal sob hipóteses apropriadas. Ganham destaque a independência condicional, o viés de variável omitida, a escolha criteriosa de controles e os limites da interpretação causal. 
+
+Assim, esta parte conecta os fundamentos estatísticos estudados anteriormente à questão central introduzida desde o início da apostila: *como transformar dados em evidência empiricamente defensável sobre relações de causa e efeito*.

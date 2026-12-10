@@ -1,0 +1,684 @@
+# Estimação de Parâmetros de Modelos Econométricos
+
+**Pacotes utilizados neste capítulo.** As simulações usam o `tidyverse` (que reúne, entre outros, `ggplot2`, `dplyr`, `tibble` e `purrr`) e o `gridExtra`, para combinar gráficos em um mesmo painel. Ambos são carregados no bloco abaixo.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Mostrar pacotes utilizados neste capítulo"
+
+pacotes <- c("tidyverse", "gridExtra")
+
+for (pacote in pacotes) {
+  if (!requireNamespace(pacote, quietly = TRUE)) {
+    install.packages(pacote, dependencies = TRUE)
+  }
+  library(pacote, character.only = TRUE)
+}
+```
+
+O objetivo da inferência estatística é fazer generalizações sobre uma determinada população com base nos dados de uma amostra. Neste contexto, em econometria aplicada, queremos estimar parâmetros populacionais que, por hipótese, estabelecem relações causais entre variáveis de interesse. Por natureza, na maioria das situações reais, tais parâmetros são desconhecidos. Portanto, precisamos estimá-los de forma robusta.
+
+A primeira etapa da modelagem econométrica é a **especificação do modelo**, seguida da etapa de **estimação dos parâmetros**. Nessa fase do trabalho prático, devemos utilizar bons estimadores para produzir estimativas robustas. A terceira etapa consiste em realizar **diagnósticos nos resíduos** sobre as hipóteses assumidas para o comportamento do erro aleatório. Se as hipóteses forem estatisticamente sustentadas, passamos para a última etapa da modelagem: a inferência estatística com base nas estimativas. Nessa fase, aplicamos testes de hipóteses sobre os parâmetros e construímos intervalos de confiança para os estimadores.
+
+O objetivo deste material é apresentar formalmente, mas sobretudo de forma intuitiva, a
+**Lei dos Grandes Números** (LGN) e o **Teorema do Limite Central** (TLC)^[O último também é chamado de “Teorema Limite Central”, ou ainda, “Teorema Central do Limite”.], fundamentais também na formação do econometrista.
+
+Abordaremos os estimadores e suas propriedades em pequenas e grandes amostras utilizando a média amostral de uma v.a. como referência. Contudo, o objetivo é compreender esses conceitos aplicados aos estimadores dos parâmetros das funções de regressão populacional, como
+
+$$
+Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + \cdots + \beta_kX_k + u
+$$
+
+Quando apresentamos as principais distribuições de probabilidade aplicadas à modelagem econométrica, discutimos, ainda que de forma implícita, que, sob condições regulares, o **TLC garante que os estimadores dos parâmetros do modelo clássico de regressão possuem distribuição assintoticamente Normal**. As distribuições amostrais dos estimadores convergem para uma distribuição Normal à medida que o tamanho da amostra cresce.
+
+Talvez você não tenha notado, mas vimos que os estimadores $\hat{\beta}_j$ são funções de médias amostrais. Consequentemente, os estimadores também são variáveis aleatórias. Por outro lado, os parâmetros são valores fixos desconhecidos. Essa distinção é fundamental para compreendermos o processo de estimação de parâmetros populacionais utilizando dados amostrais.
+
+Neste ponto, talvez você se pergunte por que não tratamos diretamente da LGN e do TLC antes, quando discutimos as distribuições de probabilidade. Fizemos isso por uma razão meramente didática: apresentar esses teoremas sem conectá-los ao conceito de estimador e às suas propriedades tornaria aquela breve introdução ainda mais abstrata. Por isso, reservamos este momento para tratar formalmente desses dois **principais fundamentos probabilísticos** da inferência econométrica. Aqui, veremos que a LGN garante a consistência dos estimadores sob certas condições e que o **TLC justifica a normalidade assintótica das estimativas padronizadas**.
+
+A LGN e o TLC constituem as **bases assintóticas da econometria** que nos permitem
+responder perguntas sobre um particular estimador, tais como:
+
+1. O estimador é não viesado?
+
+2. O estimador converge para o parâmetro verdadeiro quando a amostra cresce?
+
+3. O estimador é preciso?
+
+4. O estimador é acurado?
+
+5. As inferências que fazemos com base em uma única amostra são confiáveis?
+
+É nesse momento que a **LGN** (para justificar a consistência) e o **TLC** (para garantir a normalidade assintótica) tornam-se ferramentas fundamentais para a econometria aplicada.
+
+Neste material, também abordaremos a diferença entre estimadores (funções de dados aleatórios, portanto variáveis aleatórias) e estimativas (valores numéricos obtidos a partir de uma amostra específica, portanto fixos). Apresentaremos e discutiremos as três propriedades desejáveis de um bom estimador: **não viés, consistência e eficiência**.
+
+Também faremos uma distinção importante entre os conceitos de **não viés, acurácia e precisão**. Esses conceitos serão abordados de forma conectada com a aproximação de grandes amostras, destacando a importância da teoria assintótica na econometria moderna. Veremos, por exemplo, que a consistência do **estimador de mínimos quadrados ordinários** (MQO ou OLS, em inglês) se fundamenta na **LGN** e que a normalidade assintótica (condição necessária para realizarmos inferência na abordagem clássica) é fundamentada no **TLC**.
+
+Para consolidar esse conhecimento, também realizaremos várias simulações e ilustrações
+com o $R$, por meio das quais será possível observar graficamente como a distribuição de um estimador $\hat{\beta}_j$ se aproxima de uma Normal à medida que o tamanho da amostra aumenta. Além disso, servirá para compreendermos melhor como, sob certas hipóteses, o estimador converge em probabilidade para o parâmetro verdadeiro:
+
+$$
+\hat{\beta}_j \xrightarrow{p} \beta_j
+$$
+
+Com base nessa convergência podemos realizar a etapa da inferência econométrica de maneira sólida e rigorosa. Vale lembrar que os fundamentos probabilísticos da econometria moderna tiveram origem no trabalho seminal de Trygve Haavelmo, *The Probability Approach in Econometrics*^[Trygve recebeu o Prêmio Nobel de Economia em 1989, especialmente pela notória contribuição da sua tese de doutorado defendida na Universidade de Chicago, publicada na Econometrica em 1944.].
+
+## Parâmetro, estimador e estimativa
+
+Para facilitar a exposição e a compreensão, utilizaremos como pano de fundo a estimação
+de uma média populacional desconhecida de uma v.a. $X$.
+
+É fundamental distinguirmos três conceitos, diretamente conectados, mas fundamentalmente diferentes: **parâmetro, estimador e estimativa**. Um **parâmetro é um valor fixo** da população; o **estimador é uma v.a.** que depende da amostra; **estimativa é um número fixo** obtido com o uso de um estimador para o parâmetro.
+
+Em situações reais, quando houver mais de um estimador para um mesmo parâmetro
+da população, precisaremos escolher o “melhor”. Mesmo quando houver apenas um estimador
+disponível, ainda assim precisamos julgar a sua qualidade. Essa avaliação é feita com base em suas **propriedades estatísticas**. Portanto, devemos conhecer as propriedades desejáveis de um bom estimador, tanto em pequenas amostras (**não viés** e **eficiência**) quanto em grandes amostras (**consistência**).
+
+Além de conhecê-las, precisamos entender que essas propriedades são válidas para o estimador no conjunto de todas as possíveis amostras extraídas aleatoriamente da mesma população. Ao compreendermos isso, entendemos que, em uma amostra específica, a estimativa obtida pelo estimador pode estar mais ou menos distante do verdadeiro valor do parâmetro populacional. Isso nos remete aos conceitos distintos, mas conectados, sobre a qualidade dos estimadores: **não viesado, acurácia** e **precisão**.
+
+**Parâmetro**
+
+Um parâmetro populacional descreve uma característica da população, ou seja, é função dos valores populacionais. É um valor fixo, geralmente desconhecido. Portanto, um *parâmetro não é uma variável aleatória*.
+
+Vamos considerar que temos uma amostra $𝑋_1$, $𝑋_2$, …, $𝑋_𝑛$ de uma variável aleatória que descreve uma característica de certa população. Suponhamos que $𝜃$ seja um parâmetro (valor fixo) que desejamos conhecer, como, por exemplo, a média $𝜇 = 𝐸(𝑋)$ ou a variância $𝜎² = Var(𝑋)$. Logo, precisamos de um estimador para $𝜃$.
+
+**Estimador**
+
+Um estimador descreve uma característica da amostra de uma população. Portanto, **estimador** é uma função dos dados amostrais extraídos aleatoriamente de uma certa população. Usualmente, o estimador também é chamado de **estatística** associada a um particular parâmetro populacional. Por exemplo, o estimador da média populacional $𝜇_𝑋$ é a média amostral $\bar{𝑋}$, que é uma **estatística da amostra**. Assim, **utilizamos o estimador como uma característica da amostra para refletir uma característica populacional**.
+
+Como o seu valor depende dos valores da amostra, por natureza, **o estimador é uma v.a**. É por isso que precisamos realizar testes de hipótese sobre os parâmetros e construir intervalos de confiança para os estimadores. Estamos inferindo sobre os parâmetros populacionais com base nas estimativas produzidas pelos estimadores.
+
+Formalmente, um estimador $\hat\theta$ do parâmetro $\theta$ é qualquer função das observações da
+amostra, ou seja:
+
+$$
+\hat\theta = g(X_1, X_2, \ldots, X_n)
+$$
+
+Na prática, utilizamos **estimadores como regras** (fórmulas matemáticas) para produzir
+**estimativa** de parâmetros populacionais. A partir disso surgem duas questões. Primeiro, **como obtemos** um estimador de um parâmetro específico? Segundo, **quão confiáveis** ou bons são os estimadores disponíveis? Mais à frente, veremos como devemos escolher um bom estimador com base em propriedades estatísticas.
+
+**Estimativa**
+
+Uma determinada **estimativa** é um valor numérico que obtemos ao se aplicar um estimador a uma amostra específica extraída de forma aleatória da população. **As estimativas, ao contrário dos estimadores, são números fixos.**
+
+Por exemplo, suponha que queremos estimar a renda média (parâmetro de interesse, $\theta$) de uma certa população composta por $𝑁$ estudantes. Podemos utilizar um estimador $\hat\theta$ para estimar $\theta$ com uma amostra aleatória de tamanho $𝑛$. Um bom estimador (não viesado, consistente e eficiente) é a média amostral, que é uma **estatística** que representa uma característica da amostra. Nesse caso, $\hat\theta$ será
+
+$$
+\bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i
+$$
+
+## Propriedades dos estimadores
+
+As propriedades desejáveis de um bom estimador para um parâmetro desconhecido são:
+
+1. Não viesado;
+
+2. Consistente (assintoticamente não viesado);
+
+3. Eficiente.
+
+A primeira e a terceira (**não viés e eficiência**) são propriedades avaliadas em pequenas amostras, ao passo que a segunda (**consistência**) é uma **propriedade assintótica**, que só é válida no limite quando o tamanho da amostra tende ao infinito.
+
+**Não viesado**
+
+Um estimador $\hat\theta$ para $\theta$ é não viesado se:
+
+$$
+𝐸(\hat\theta) = \theta
+$$
+
+ou seja, se o seu valor esperado é igual ao verdadeiro valor do parâmetro populacional, tal que
+
+$$
+Viés(\hat\theta) = 𝐸(\hat\theta) − \theta = 0
+$$
+
+**Eficiência**
+
+Um estimador é mais eficiente quando apresenta menor variância do que outros estimadores alternativos. Suponha que $\hat\theta_{1}$ e $\hat\theta_{2}$ sejam dois estimadores para $\theta$. Se
+
+$$
+Var(\hat\theta_{1})<Var(\hat\theta_{2})
+$$
+
+dizemos que $\hat\theta_{1}$ é mais eficiente que $\hat\theta_{2}$.
+
+Simularemos dados de uma população com 10.000 observações, geradas a partir de uma distribuição Normal, com média e variância conhecida, para observar as propriedades da média amostral como estimador da média populacional. Aqui o nosso objetivo é unicamente ilustrar de forma empírica, por meio de simulações com diferentes tamanhos de amostra, se a média amostral é não viesada, consistente e como a sua variância se comporta à medida que o tamanho da amostra cresce.
+
+```{r}
+set.seed(2025) # reprodutibilidade
+
+# Parâmetros
+
+media_pop <- 50
+desvio_pop <- 10
+n_pop <- 10000
+n_amostra <- 30
+n_simulacoes <- 500
+
+# Simulação de dados de uma população com distribuição normal
+
+populacao <- rnorm(n_pop, mean = media_pop, sd = desvio_pop)
+
+# Média e erro padrão dos dados das amostras
+
+medias_amostrais <- replicate(n_simulacoes, {
+  mean(sample(populacao, size = n_amostra, replace = TRUE))
+})
+
+media_das_medias <- mean(medias_amostrais)
+erro_padrao_teorico <- desvio_pop / sqrt(n_amostra)
+
+# Densidade
+
+x_seq <- seq(min(medias_amostrais)- 1, max(medias_amostrais) + 1, length.out = 500)
+dens_teorica <- tibble(
+  x = x_seq,
+  y = dnorm(x_seq, mean = media_pop, sd = erro_padrao_teorico)
+)
+
+# Histograma e densidade teórica
+
+df <- tibble(media = medias_amostrais)
+
+ggplot(df, aes(x = media)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30, fill = "skyblue", color = "black",
+  alpha = 0.6) +
+  geom_line(data = dens_teorica, aes(x = x, y = y, color = "Normal teórica"),
+  linewidth = 1.2) +
+  geom_vline(aes(xintercept = media_pop, color = "Média populacional (50)"), linetype
+  = "dashed", linewidth = 1) +
+  geom_vline(aes(xintercept = media_das_medias, color = "Média das amostras"),
+  linetype = "dotted", linewidth = 1) +
+  scale_color_manual(
+  name = NULL,
+  values = c(
+    "Média populacional (50)" = "red",
+    "Média das amostras" = "blue",
+    "Normal teórica" = "darkgreen"
+  )
+  ) +
+  labs(
+    title = sprintf("Distribuição de %d médias amostrais (n = %d)", n_simulacoes,
+    n_amostra),
+    subtitle = sprintf("Média das amostras = %.2f | Erro Padrão = %.2f",
+    media_das_medias, erro_padrao_teorico),
+    x = "Média amostral",
+    y = "Densidade"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+
+```
+
+## Relação entre os conceitos de viés, precisão e acurácia
+
+Em uma situação ideal, o estimador deve ser não viesado, preciso e acurado. O que isso
+significa?
+
+**Não viés**
+
+Um estimador é não **viesado se, em média, ele acerta o valor verdadeiro do parâmetro**. Dizemos que um estimador é viesado quando ele produz estimativas que erram sistematicamente o valor do parâmetro.
+
+**Precisão**
+
+A precisão se refere à dispersão de cada estimativa em torno da média de todas as
+estimativas. Um estimador tem **alta precisão quando produz estimativas com baixa variabilidade**, isto é, mais concentradas em torno da sua média. Portanto, a precisão indica o quão próximas as estimativas estão entre si.
+
+**Acurácia**
+
+A **acurácia** se refere a **quão próxima cada estimativa, obtida com uma amostra específica, está do valor verdadeiro do parâmetro**. Observe que a acurácia depende tanto da dispersão das estimativas quanto da magnitude de eventual viés do estimador. Um estimador é altamente acurado quando é não viesado e apresenta alta precisão. Por outro lado, um estimador pode ter alta precisão, mas baixa acurácia, quando há viés, ou seja, quando existe um desvio sistemático em relação ao verdadeiro valor do parâmetro que se busca identificar.
+
+O **erro quadrático médio** (EQM) de um estimador $\hat\theta$ é uma medida da sua acurácia, definida por
+
+$$
+EQM(\hat{\theta};\theta)
+=
+E\left[(\hat{\theta}-\theta)^2\right]
+=
+\operatorname{Var}(\hat{\theta})
++
+\left[E(\hat{\theta})-\theta\right]^2
+$$
+
+em que $E(\hat{\theta})-\theta$ representa o viés. Se $E(\hat{\theta})-\theta = 0$, então o estimador é não viesado; caso contrário, ele é viesado. Se $E(\hat{\theta})-\theta > 0$, dizemos que o viés é positivo; se $E(\hat{\theta})-\theta < 0$, dizemos que o viés é negativo.
+
+**Ilustrações didáticas**
+
+Imagine a seguinte situação, baseada em um exemplo clássico da literatura estatística^[@bussab2017estatistica]. Queremos adquirir um rifle. Para isso, experimentamos quatro armas, rotuladas de A a D, disparando 15 tiros com cada uma, na tentativa de acertar o centro de um alvo fixo.
+
+Entenda que cada arma representa um “estimador” para um parâmetro populacional (digamos, a média), representado no centro do alvo, e que cada tiro é uma “estimativa”.
+
+A próxima figura ilustra, por meio dessa analogia com tiros em alvo, os conceitos fundamentais de viés, acurácia e precisão de estimadores. O desempenho de cada arma é avaliado pela dispersão dos 15 tiros ao redor do centro.
+
+• Cenário 1 (Rifle A): não viesada, pouco acurada e baixa precisão;
+
+• Cenário 2 (Rifle B): viesada, pouco acurada e baixa precisão;
+
+• Cenário 3 (Rifle C): não viesada, muito acurada e alta precisão;
+
+• Cenário 4 (Rifle D): viesada, pouco acurada e alta precisão.
+
+![](fig1_simulacao_tiros.png){width="55%" fig-align="center" fig-alt="Quatro alvos com 15 tiros cada, ilustrando os rifles A a D"}
+
+A figura seguinte mostra uma simulação a partir dos mesmos quatro cenários. Foram simulados 200 tiros (“estimativas”) de um parâmetro populacional, induzidos com um padrão
+para refletir viés, acurácia e precisão do “estimador”.
+
+O objetivo aqui é meramente visualizar, de forma intuitiva, como essas propriedades
+se relacionam com a distribuição empírica das estimativas em relação ao valor verdadeiro do parâmetro. Observe que o padrão imposto implica em não aleatoriedade completa do estimador. Nosso objetivo com esse exemplo visual é exclusivamente didático, com o intuito de facilitar a compreensão conceitual.
+
+Cada cenário foi definido com base na média (que determina o viés) e no desvio padrão (que representa a precisão) da distribuição amostral (empírica) das estimativas, para representar um estimador com as mesmas características da ilustração anterior:
+
+• Cenário 1 (Rifle A): não viesada, pouco acurada e baixa precisão;
+
+• Cenário 2 (Rifle B): viesada, pouco acurada e baixa precisão;
+
+• Cenário 3 (Rifle C): não viesada, muito acurada e alta precisão;
+
+• Cenário 4 (Rifle D): viesada, pouco acurada e alta precisão.
+
+O verdadeiro parâmetro é fixo nos quatro cenários. Cada “tiro” representa uma estimativa gerada por um estimador, como, por exemplo, o estimador de MQO de $\beta_1$ em modelos de regressão.
+
+Para a construção dessa ilustração didática, assumiu-se que as estimativas seguem uma distribuição Normal, com o valor verdadeiro do parâmetro fixado em zero, apenas como referência para a simulação. A densidade empírica (curva azul) foi construída a partir das 200 estimativas como padrão induzido. A linha tracejada vermelha indica o valor verdadeiro do parâmetro ($\theta = 0$). A linha contínua azul representa a média das estimativas em cada cenário, sinalizando a presença (ou ausência) de viés. Os pontos azuis são as estimativas.
+
+```{r}
+set.seed(2025)
+
+# Parâmetros dos cenários
+cenarios <- tibble::tribble(
+  ~cenário, ~media, ~dp,
+  "Cenário 1:\nnão viesada,\npouco acurada e\nbaixa precisão", 0, 2,
+  "Cenário 2:\nviesada,\npouco acurada e\nbaixa precisão", 1, 2,
+  "Cenário 3:\nnão viesada,\nmuito acurada e\nalta precisão", 0, 0.2,
+  "Cenário 4:\nviesada,\npouco acurada e\nalta precisão", 1, 0.2
+)
+
+# Simulações
+dados <- purrr::pmap_dfr(
+  cenarios,
+  function(cenário, media, dp) {
+    
+    estimativas <- rnorm(
+      200,
+      mean = media,
+      sd = dp
+    )
+    
+    tibble::tibble(
+      estimativa = estimativas,
+      cenário = cenário
+    )
+  }
+)
+
+# Gráficos
+graficos <- dados |>
+  dplyr::group_split(cenário) |>
+  purrr::map(
+    function(df) {
+      
+      media_est <- mean(df$estimativa)
+      titulo <- unique(df$cenário)
+      
+      ggplot2::ggplot(
+        df,
+        ggplot2::aes(x = estimativa)
+      ) +
+        
+        # Densidade empírica
+        ggplot2::geom_density(
+          color = "steelblue",
+          linewidth = 1.2
+        ) +
+        
+        # Estimativas individuais
+        ggplot2::geom_point(
+          ggplot2::aes(y = 0),
+          color = "blue",
+          alpha = 0.5,
+          size = 1.5
+        ) +
+        
+        # Valor verdadeiro do parâmetro
+        ggplot2::geom_vline(
+          xintercept = 0,
+          linetype = "dashed",
+          color = "red",
+          linewidth = 1
+        ) +
+        
+        # Média das estimativas
+        ggplot2::geom_vline(
+          xintercept = media_est,
+          color = "steelblue",
+          linewidth = 1
+        ) +
+        
+        ggplot2::labs(
+          title = titulo,
+          x = expression(hat(theta)),
+          y = "Densidade"
+        ) +
+        
+        ggplot2::theme_minimal(
+          base_size = 12
+        ) +
+        
+        ggplot2::theme(
+          plot.title = ggplot2::element_text(
+            face = "bold",
+            size = 11,
+            hjust = 0.5
+          ),
+          axis.title.x = ggplot2::element_text(
+            face = "bold"
+          ),
+          axis.title.y = ggplot2::element_text(
+            face = "bold"
+          )
+        )
+    }
+  )
+
+# Exibir os quatro gráficos
+gridExtra::grid.arrange(
+  grobs = graficos,
+  ncol = 2,
+  top = grid::textGrob(
+    "Simulações de 200 estimativas para ilustrar viés, precisão e acurácia",
+    gp = grid::gpar(
+      fontsize = 13,
+      fontface = "bold"
+    )
+  )
+)
+```
+
+## Métodos de estimação {#sec-metodos-estimacao}
+
+Entre os métodos mais utilizados para estimar os parâmetros de modelos econométricos estão os mínimos quadrados ordinários (MQO) e a máxima verossimilhança (MV). Esta seção apresenta os fundamentos desses métodos, a obtenção de seus estimadores e suas principais propriedades.
+
+### Método dos mínimos quadrados ordinários
+
+Considere o modelo de regressão linear populacional, em notação matricial: 
+
+$$
+\mathbf{Y}=\mathbf{X}\boldsymbol{\beta}+\boldsymbol{\varepsilon},
+$$ {#eq-estimadores-modelo}
+
+em que $\mathbf{Y}$ é o vetor $n\times 1$ de observações da variável dependente, $\mathbf{X}$ é a matriz $n\times k$ de regressores, $\boldsymbol{\beta}$ é o vetor $k\times 1$ de parâmetros desconhecidos e $\boldsymbol{\varepsilon}$ é o vetor $n\times 1$ de erros aleatórios.
+
+Para um vetor arbitrário $\mathbf{b}$ de $k$ elementos, define-se o vetor de resíduos como 
+
+$$
+\mathbf{e}(\mathbf{b})=\mathbf{Y}-\mathbf{X}\mathbf{b}.
+$$ {#eq-estimadores-residuos}
+
+O método de MQO escolhe o vetor $\mathbf{b}$ que minimiza a soma dos quadrados dos resíduos: 
+
+$$
+\begin{aligned}
+Q(\mathbf{b})
+&=\sum_{i=1}^{n}e_i(\mathbf{b})^2
+=\mathbf{e}(\mathbf{b})'\mathbf{e}(\mathbf{b}) \\
+&=(\mathbf{Y}-\mathbf{X}\mathbf{b})'(\mathbf{Y}-\mathbf{X}\mathbf{b})\\
+&=\mathbf{Y}'\mathbf{Y}-2\mathbf{b}'\mathbf{X}'\mathbf{Y}
++\mathbf{b}'\mathbf{X}'\mathbf{X}\mathbf{b}.
+\end{aligned}
+$$ {#eq-estimadores-sqr}
+
+Derivando $Q(\mathbf{b})$ em relação a $\mathbf{b}$ e igualando o resultado ao vetor nulo, obtém-se a condição de primeira ordem: 
+
+$$
+\frac{\partial Q(\mathbf{b})}{\partial\mathbf{b}}
+=-2\mathbf{X}'\mathbf{Y}+2\mathbf{X}'\mathbf{X}\mathbf{b}
+=\mathbf{0}.
+$$ {#eq-estimadores-primeira-ordem}
+
+Denotando por $\hat{\boldsymbol{\beta}}_{\mathrm{MQO}}$ a solução, segue que 
+
+$$
+\mathbf{X}'\mathbf{X}\hat{\boldsymbol{\beta}}_{\mathrm{MQO}}
+=\mathbf{X}'\mathbf{Y}.
+$$ {#eq-estimadores-equacoes-normais}
+
+Essas expressões são denominadas *equações normais de mínimos quadrados*. Se $\mathbf{X}$ possui posto completo de colunas, a matriz $\mathbf{X}'\mathbf{X}$ é inversível. Nesse caso, a solução é única e dada por 
+
+$$
+\boxed{\hat{\boldsymbol{\beta}}_{\mathrm{MQO}}
+=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{Y}.}
+$$ {#eq-estimadores-mqo}
+
+A condição de segunda ordem é satisfeita porque a matriz hessiana de $Q(\mathbf{b})$ é $2\mathbf{X}'\mathbf{X}$, positiva definida quando $\mathbf{X}$ possui posto completo de colunas. Portanto, a solução corresponde ao mínimo global da soma dos quadrados dos resíduos.
+
+Uma vez estimados os parâmetros, o vetor de resíduos de MQO é 
+
+$$
+\hat{\mathbf{e}}=\mathbf{Y}-\mathbf{X}\hat{\boldsymbol{\beta}}_{\mathrm{MQO}}.
+$$ {#eq-estimadores-residuos-mqo}
+
+### Método da máxima verossimilhança
+
+O método da máxima verossimilhança (MV) estima os parâmetros de um modelo estatístico a partir da distribuição de probabilidade especificada para os dados. Seu princípio consiste em escolher os valores dos parâmetros que tornam os dados observados mais verossímeis, segundo o modelo adotado.
+
+Considere uma amostra aleatória $X_1,\ldots,X_n$ de variáveis independentes e identicamente distribuídas, com função de densidade $f(X;\theta)$, em que $\theta$ é um parâmetro desconhecido. Para os valores observados $X_1,\ldots,X_n$, a *função de verossimilhança* é 
+
+$$
+L(\theta\mid\mathbf{X})=\prod_{i=1}^{n}f(X_i;\theta),
+\qquad \mathbf{X}=(X_1,\ldots,X_n)'.
+$$ {#eq-estimadores-verossimilhanca}
+
+No caso de variáveis contínuas, essa expressão é a densidade conjunta dos dados observados, considerada como função de $\theta$; não é a probabilidade de observar exatamente aqueles valores. O *estimador de máxima verossimilhança* (EMV) é o valor que maximiza essa função: 
+
+$$
+\hat{\theta}_{\mathrm{MV}}=\underset{\theta\in\Theta}{\operatorname{arg\,max}}\;L(\theta\mid\mathbf{X}),
+$$ {#eq-estimadores-emv}
+
+em que $\Theta$ representa o espaço paramétrico.
+
+Em geral, é mais conveniente maximizar o logaritmo natural da verossimilhança, denominado *log-verossimilhança*: 
+
+$$
+\ell(\theta\mid\mathbf{X})=\ln L(\theta\mid\mathbf{X})
+=\sum_{i=1}^{n}\ln f(X_i;\theta).
+$$ {#eq-estimadores-logverossimilhanca}
+
+Como o logaritmo é estritamente crescente, as duas funções têm os mesmos pontos de máximo, desde que a verossimilhança seja positiva. O parâmetro $\theta$ também pode representar um vetor, como $\boldsymbol{\theta}=(\mu,\sigma^2)'$ no caso da distribuição normal. Para variáveis discretas, substitui-se a função de densidade pela função de probabilidade, preservando-se o produto sob independência das observações.
+
+#### Exemplo 1: estimação da média e da variância de uma distribuição normal
+
+Considere uma amostra aleatória $X_1,\ldots,X_n$ de uma distribuição normal com média $\mu$ e variância $\sigma^2$: 
+
+$$
+X_i\overset{\mathrm{iid}}{\sim}N(\mu,\sigma^2),\qquad \sigma^2>0.
+$$ {#eq-estimadores-amostra-normal}
+
+A função de densidade de cada observação é 
+
+$$
+f(X_i;\mu,\sigma^2)=\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left[-\frac{(X_i-\mu)^2}{2\sigma^2}\right].
+$$ {#eq-estimadores-densidade-normal}
+
+Pela independência das observações, a função de verossimilhança é 
+
+$$
+\begin{aligned}
+L(\mu,\sigma^2\mid\mathbf{X})
+&=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left[-\frac{(X_i-\mu)^2}{2\sigma^2}\right]\\
+&=(2\pi\sigma^2)^{-n/2}
+\exp\!\left[-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(X_i-\mu)^2\right].
+\end{aligned}
+$$ {#eq-estimadores-l-normal}
+
+Aplicando o logaritmo natural, obtém-se 
+
+$$
+\ell(\mu,\sigma^2\mid\mathbf{X})
+=-\frac{n}{2}\ln(2\pi)-\frac{n}{2}\ln(\sigma^2)
+-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(X_i-\mu)^2.
+$$ {#eq-estimadores-ell-normal}
+
+As condições de primeira ordem em relação a $\mu$ e $\sigma^2$ são, respectivamente, 
+
+$$
+\begin{aligned}
+\frac{\partial\ell}{\partial\mu}
+&=\frac{1}{\sigma^2}\sum_{i=1}^{n}(X_i-\mu)=0,
+\\
+\frac{\partial\ell}{\partial\sigma^2}
+&=-\frac{n}{2\sigma^2}
++\frac{1}{2(\sigma^2)^2}\sum_{i=1}^{n}(X_i-\mu)^2=0.
+\end{aligned}
+$$ {#eq-estimadores-score-mu}
+
+Da primeira condição, segue que o EMV da média populacional é a média amostral: 
+
+$$
+\boxed{\hat{\mu}_{\mathrm{MV}}=\bar{X}=\frac{1}{n}\sum_{i=1}^{n}X_i.}
+$$ {#eq-estimadores-media-emv}
+
+Substituindo $\hat{\mu}_{\mathrm{MV}}=\bar{X}$ na segunda condição, obtém-se o EMV da variância: 
+
+$$
+\boxed{\hat{\sigma}_{\mathrm{MV}}^2
+=\frac{1}{n}\sum_{i=1}^{n}(X_i-\bar{X})^2.}
+$$ {#eq-estimadores-variancia-emv}
+
+A média amostral é não viesada para $\mu$ e, sob normalidade, tem variância mínima entre os estimadores não viesados. Já o EMV de $\sigma^2$ é viesado em amostras finitas, pois 
+
+$$
+E\!\left(\hat{\sigma}_{\mathrm{MV}}^2\right)
+=\frac{n-1}{n}\sigma^2.
+$$ {#eq-estimadores-vies-variancia}
+
+Um estimador não viesado da variância populacional é a variância amostral corrigida: 
+
+$$
+s^2=\frac{1}{n-1}\sum_{i=1}^{n}(X_i-\bar{X})^2,
+\qquad n>1.
+$$ {#eq-estimadores-variancia-corrigida}
+
+Portanto, o EMV e o estimador não viesado da variância diferem no denominador. Essa distinção ilustra que um estimador de máxima verossimilhança não é necessariamente não viesado em amostras finitas.
+
+#### Exemplo 2: máxima verossimilhança na regressão linear simples
+
+Considere o modelo de regressão linear simples *sem intercepto*: 
+
+$$
+Y_i=\beta X_i+\varepsilon_i,\qquad i=1,\ldots,n,
+$$ {#eq-estimadores-regressao-sem-intercepto}
+
+em que os valores $X_i$ são tratados como fixos e os erros são independentes, com distribuição normal, média zero e variância constante: 
+
+$$
+\varepsilon_i\overset{\mathrm{iid}}{\sim}N(0,\sigma^2).
+$$ {#eq-estimadores-erros-normais}
+
+Consequentemente, $Y_i\mid X_i\sim N(\beta X_i,\sigma^2)$, com densidade condicional 
+
+$$
+f(Y_i\mid X_i;\beta,\sigma^2)
+=\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left[-\frac{(Y_i-\beta X_i)^2}{2\sigma^2}\right].
+$$ {#eq-estimadores-densidade-regressao}
+
+A log-verossimilhança da amostra é 
+
+$$
+\ell(\beta,\sigma^2\mid\mathbf{Y},\mathbf{X})
+=-\frac{n}{2}\ln(2\pi)-\frac{n}{2}\ln(\sigma^2)
+-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(Y_i-\beta X_i)^2.
+$$ {#eq-estimadores-ell-regressao}
+
+As condições de primeira ordem são 
+
+$$
+\begin{aligned}
+\frac{\partial\ell}{\partial\beta}
+&=\frac{1}{\sigma^2}\sum_{i=1}^{n}X_i(Y_i-\beta X_i)=0,
+\\
+\frac{\partial\ell}{\partial\sigma^2}
+&=-\frac{n}{2\sigma^2}
++\frac{1}{2(\sigma^2)^2}\sum_{i=1}^{n}(Y_i-\beta X_i)^2=0.
+\end{aligned}
+$$ {#eq-estimadores-score-beta}
+
+Da primeira condição, desde que $\sum_{i=1}^{n}X_i^2>0$, obtém-se 
+
+$$
+\boxed{\hat{\beta}_{\mathrm{MV}}
+=\frac{\sum_{i=1}^{n}X_i Y_i}{\sum_{i=1}^{n}X_i^2}.}
+$$ {#eq-estimadores-beta-emv}
+
+Esse resultado coincide com o estimador de MQO da inclinação no modelo sem intercepto. A segunda condição fornece 
+
+$$
+\boxed{\hat{\sigma}_{\mathrm{MV}}^2
+=\frac{1}{n}\sum_{i=1}^{n}
+(Y_i-\hat{\beta}_{\mathrm{MV}}X_i)^2.}
+$$ {#eq-estimadores-sigma-emv-regressao}
+
+O EMV de $\sigma^2$ é viesado em amostras finitas. No modelo apresentado, que estima apenas um coeficiente, o estimador não viesado usa o divisor $n-1$: 
+
+$$
+s^2=\frac{1}{n-1}\sum_{i=1}^{n}
+(Y_i-\hat{\beta}_{\mathrm{MV}}X_i)^2.
+$$ {#eq-estimadores-sigma-corrigida-regressao}
+
+De modo geral, em uma regressão linear com $k$ coeficientes estimados e matriz de regressores de posto completo, o estimador não viesado da variância dos erros utiliza o divisor $n-k$. Em uma regressão simples com intercepto e inclinação, por exemplo, o divisor é $n-2$.
+
+#### Matriz de variâncias e covariâncias dos estimadores
+
+A estimação pontual deve ser acompanhada de uma medida de precisão, como o erro-padrão. No método da MV, uma forma de obtê-la é utilizar a matriz de informação de Fisher, construída a partir das segundas derivadas da log-verossimilhança.
+
+Seja $\boldsymbol{\theta}=(\beta,\sigma^2)'$. A matriz de informação esperada é definida por 
+
+$$
+\mathbf{I}(\boldsymbol{\theta})
+=-E\!\left[\frac{\partial^2\ell(\boldsymbol{\theta})}
+{\partial\boldsymbol{\theta}\,\partial\boldsymbol{\theta}'}\right].
+$$ {#eq-estimadores-informacao-fisher}
+
+No modelo de regressão sem intercepto, com regressores fixos e erros normais independentes, essa matriz e sua inversa são 
+
+$$
+\begin{aligned}
+\mathbf{I}(\boldsymbol{\theta})
+&=\begin{bmatrix}
+\displaystyle\frac{\sum_{i=1}^{n}X_i^2}{\sigma^2}&0\\[6pt]
+0&\displaystyle\frac{n}{2\sigma^4}
+\end{bmatrix},\\[6pt]
+\mathbf{I}(\boldsymbol{\theta})^{-1}
+&=\begin{bmatrix}
+\displaystyle\frac{\sigma^2}{\sum_{i=1}^{n}X_i^2}&0\\[6pt]
+0&\displaystyle\frac{2\sigma^4}{n}
+\end{bmatrix}.
+\end{aligned}
+$$ {#eq-estimadores-inversa-informacao}
+
+A inversa da informação fornece a matriz de covariâncias *assintótica* dos EMV, sob condições regulares. Para obter estimativas dos erros-padrão, substituem-se os parâmetros desconhecidos por suas estimativas e calculam-se as raízes quadradas dos elementos da diagonal principal. No caso de $\hat\beta$, a expressão $\sigma^2/\sum_i X_i^2$ também corresponde à variância exata condicional aos regressores, sob as hipóteses adotadas.
+
+Os erros-padrão permitem construir intervalos de confiança e estatísticas de teste. Por exemplo, para testar $H_0:\beta=\beta_0$, a estatística $(\hat\beta-\beta_0)/\widehat{\operatorname{EP}}(\hat\beta)$ possui distribuição aproximadamente normal padrão em grandes amostras, sob condições adequadas. No modelo normal apresentado, ao utilizar o estimador não viesado $s^2$, a estatística correspondente segue exatamente uma distribuição $t$ de Student com $n-1$ graus de liberdade sob a hipótese nula.
+
+#### Otimização numérica
+
+Em muitos modelos, as condições de primeira ordem da máxima verossimilhança não admitem solução analítica. Nesses casos, a estimação exige métodos de otimização numérica, como Newton--Raphson e algoritmos quase-Newton.
+
+O procedimento parte de valores iniciais para os parâmetros e os atualiza iterativamente até que um critério de convergência seja atendido. Entretanto, a convergência do algoritmo não garante, por si só, que a solução encontrada seja um máximo global. Também podem ocorrer dificuldades de convergência, especialmente quando a função é pouco informativa sobre os parâmetros ou apresenta múltiplos extremos locais.
+
+#### Propriedades dos estimadores de máxima verossimilhança
+
+Um estimador é *não viesado* quando seu valor esperado coincide com o parâmetro populacional. Entre os estimadores não viesados, é desejável que a variância seja pequena, pois isso indica maior precisão. Essas propriedades dizem respeito ao comportamento do estimador em amostras finitas.
+
+Em muitas aplicações, porém, é difícil obter a distribuição amostral exata de um estimador. Por isso, a análise também considera suas *propriedades assintóticas*, isto é, seu comportamento à medida que o tamanho da amostra aumenta.
+
+A Lei dos Grandes Números e o Teorema Central do Limite oferecem fundamentos para essa análise. Sob condições regulares, incluindo a correta especificação e a identificação do modelo, os estimadores de máxima verossimilhança são consistentes, assintoticamente normais e assintoticamente eficientes. A consistência significa que o estimador converge em probabilidade para o verdadeiro valor do parâmetro. Essa propriedade não se confunde com a ausência de viés em amostras finitas.
+
+#### Síntese
+
+A máxima verossimilhança constitui uma abordagem geral de estimação, aplicável a diferentes distribuições e modelos econométricos, desde que seja possível especificar uma função de verossimilhança apropriada.
+
+Sua aplicação envolve três etapas principais: especificar a distribuição probabilística dos dados e construir a função de verossimilhança; obter as condições de maximização; e resolver essas condições analiticamente ou por métodos numéricos. A avaliação das propriedades dos estimadores e a obtenção de seus erros-padrão completam o procedimento de estimação e permitem realizar inferência estatística.
