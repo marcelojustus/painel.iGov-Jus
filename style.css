@@ -769,3 +769,11 @@ main{padding-left:var(--pad);padding-right:var(--pad)}
 main{max-width:calc(1080px + 2 * var(--pad))}
 :root,html[data-view]{--frame-left:max(var(--pad),calc((100% - 1080px)/2))}
 .ed-h3 em{font-style:normal;color:#245b85}
+/* Leitura do gráfico: texto gerado a partir dos dados filtrados */
+.leitura{margin:14px 0 0;padding:16px 20px 14px;background:#fff;border:1px solid #d5dde6;border-left:3px solid var(--blue)}
+.leitura:empty{display:none}
+.leitura .lt-k{margin:0 0 8px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.leitura p{margin:0 0 .7em;font-size:14.5px;line-height:1.7;color:#243447;max-width:92ch}
+.leitura p:last-child{margin-bottom:0}
+.leitura strong{color:#122b40}
+@media (max-width:850px){.leitura{padding:14px 14px 12px}.leitura p{font-size:14px}}
