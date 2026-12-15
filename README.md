@@ -115,7 +115,7 @@ Ao utilizar os dados do CNJ, cite também: CONSELHO NACIONAL DE JUSTIÇA. *Justi
 | **Marcelo Justus** | Coordenação | Instituto de Economia, Unicamp |
 | **Luciano Benetti Timm** | Coordenação Adjunta | IDP, São Paulo |
 | **Bernardo Geraldini** | Pesquisa | Instituto de Economia, Unicamp |
-| **Luis Felipe de Souza Rodrigues** | Apoio à pesquisa | Mestre em Economia (UFMT) e Cientista de dados |
+| **Luis Felipe de Souza Rodrigues** | Apoio à pesquisa | Doutorando em Economia Aplicada (Esalq/USP); mestre em Economia (UFMT) e cientista de dados |
 
 ## Limitações e avisos
 
