@@ -118,9 +118,12 @@ async function loadMethod(){if(methodLoaded)return;const body=$('mt_body');try{c
   const setCur=i=>{links.forEach((l,k)=>l.classList.toggle('on',k===i));$('mt_cur').textContent=hs[i].textContent;$('mt_num').textContent='§ '+nums[i]};
   /* Seção atual = último título que já passou pelo topo da área de leitura; recalculado a cada rolagem */
   let curIdx=-1,ticking=false;
-  const follow=i=>{const aside=$('mt_aside'),l=links[i];if(!aside||!l||innerWidth<=850)return;const top=l.offsetTop-aside.clientHeight*.35;aside.scrollTo({top:Math.max(0,top),behavior:'smooth'})};
+  const follow=(i,smooth=true)=>{const aside=$('mt_aside'),l=links[i];if(!aside||!l||innerWidth<=850||aside.scrollHeight<=aside.clientHeight)return;
+    const ar=aside.getBoundingClientRect(),lr=l.getBoundingClientRect(),top=aside.scrollTop+(lr.top-ar.top)-aside.clientHeight*.35;
+    try{aside.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'})}catch(e){aside.scrollTop=Math.max(0,top)}};
+  const visible=i=>{const aside=$('mt_aside'),l=links[i];if(!aside||!l)return true;const ar=aside.getBoundingClientRect(),lr=l.getBoundingClientRect();return lr.top>=ar.top+4&&lr.bottom<=ar.bottom-4};
   const pick=()=>{ticking=false;if(!$('view-method').classList.contains('active')||!hs.length)return;const lim=(innerWidth<=850?160:110);let i=0;for(let k=0;k<hs.length;k++){if(hs[k].getBoundingClientRect().top-lim<=0)i=k;else break}
-    if(i!==curIdx){curIdx=i;setCur(i);follow(i)}};
+    if(i!==curIdx){curIdx=i;setCur(i);follow(i)}else if(!visible(i))follow(i,false)};
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(pick)}},{passive:true});addEventListener('resize',pick);
   if(hs.length){setCur(0);curIdx=0}requestAnimationFrame(pick);
   const prog=()=>{if(!$('view-method').classList.contains('active'))return;const r=body.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.3-r.top)/Math.max(1,r.height-innerHeight*.5)));$('mt_prog').style.transform=`scaleX(${p})`};addEventListener('scroll',prog,{passive:true});prog();
