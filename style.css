@@ -755,3 +755,17 @@ th{background:#f5f7fa}
 .team-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px}
 .avatar{max-width:160px}
 .member strong{font-family:var(--serif);font-size:17px}
+
+/* Alinhamento: título superior e abas começam na mesma margem do conteúdo da aba aberta */
+:root{--pad:clamp(12px,3vw,40px);--frame-left:max(var(--pad),calc((100% - 1600px)/2 + var(--pad)))}
+@media(max-width:520px){:root{--pad:10px}}
+html[data-view="intro"]{--frame-left:max(var(--pad),calc((100% - 1080px)/2))}
+main{padding-left:var(--pad);padding-right:var(--pad)}
+.topbar{padding-left:var(--frame-left);padding-right:var(--frame-left)}
+.tabs{padding-left:calc(var(--frame-left) - 12px);padding-right:var(--frame-left);scroll-padding-left:calc(var(--frame-left) - 12px)}
+@media(max-width:520px){.tabs{padding-left:0}.tab{padding-left:10px;padding-right:10px}}
+
+/* Mesma largura e margem da história em todas as abas */
+main{max-width:calc(1080px + 2 * var(--pad))}
+:root,html[data-view]{--frame-left:max(var(--pad),calc((100% - 1080px)/2))}
+.ed-h3 em{font-style:normal;color:#245b85}

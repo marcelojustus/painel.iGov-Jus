@@ -130,7 +130,7 @@ async function loadMethod(){if(methodLoaded)return;const body=$('mt_body');try{c
 }catch(e){body.innerHTML='<p class="note">Não foi possível carregar a metodologia: '+e.message+'. Copie metodologia.html para a pasta do site.</p>'}}
 const CHART_VIEWS={rankings:()=>renderRank(),series:()=>renderSeries(),correlations:()=>renderCorr(),scatter:()=>renderScatter(),compare:()=>renderCompare(),distribution:()=>renderDistribution()};
 let actSeq=0;
-async function activate(view){const seq=++actSeq;if(window.closeSheets)closeSheets();if(window.tocSheet)tocSheet(false);document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelector('.tab.active')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id===`view-${view}`));
+async function activate(view){const seq=++actSeq;document.documentElement.dataset.view=view;if(window.closeSheets)closeSheets();if(window.tocSheet)tocSheet(false);document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelector('.tab.active')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id===`view-${view}`));
   if(view==='method'){loadMethod();return}
   if(!rows.length)return;
   try{
