@@ -116,7 +116,13 @@ async function loadMethod(){if(methodLoaded)return;const body=$('mt_body');try{c
   const toc=$('mt_toc');toc.replaceChildren(...hs.map((h,i)=>{const a=document.createElement('a');a.href='#'+h.id;a.className='l'+h.tagName[1];const n=document.createElement('span');n.className='n';n.textContent=nums[i];const t=document.createElement('span');t.className='t';t.textContent=h.textContent;a.append(n,t);a.onclick=e=>{e.preventDefault();tocSheet(false);setTimeout(()=>h.scrollIntoView({behavior:'smooth',block:'start'}),60)};return a}));
   const links=[...toc.children];
   const setCur=i=>{links.forEach((l,k)=>l.classList.toggle('on',k===i));$('mt_cur').textContent=hs[i].textContent;$('mt_num').textContent='§ '+nums[i]};
-  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setCur(hs.indexOf(e.target))})},{rootMargin:`-${innerWidth<=850?150:90}px 0px -70% 0px`});hs.forEach(h=>io.observe(h));if(hs.length)setCur(0);
+  /* Seção atual = último título que já passou pelo topo da área de leitura; recalculado a cada rolagem */
+  let curIdx=-1,ticking=false;
+  const follow=i=>{const aside=$('mt_aside'),l=links[i];if(!aside||!l||innerWidth<=850)return;const top=l.offsetTop-aside.clientHeight*.35;aside.scrollTo({top:Math.max(0,top),behavior:'smooth'})};
+  const pick=()=>{ticking=false;if(!$('view-method').classList.contains('active')||!hs.length)return;const lim=(innerWidth<=850?160:110);let i=0;for(let k=0;k<hs.length;k++){if(hs[k].getBoundingClientRect().top-lim<=0)i=k;else break}
+    if(i!==curIdx){curIdx=i;setCur(i);follow(i)}};
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(pick)}},{passive:true});addEventListener('resize',pick);
+  if(hs.length){setCur(0);curIdx=0}requestAnimationFrame(pick);
   const prog=()=>{if(!$('view-method').classList.contains('active'))return;const r=body.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.3-r.top)/Math.max(1,r.height-innerHeight*.5)));$('mt_prog').style.transform=`scaleX(${p})`};addEventListener('scroll',prog,{passive:true});prog();
 }catch(e){body.innerHTML='<p class="note">Não foi possível carregar a metodologia: '+e.message+'. Copie metodologia.html para a pasta do site.</p>'}}
 const CHART_VIEWS={rankings:()=>renderRank(),series:()=>renderSeries(),correlations:()=>renderCorr(),scatter:()=>renderScatter(),compare:()=>renderCompare(),distribution:()=>renderDistribution()};
@@ -208,7 +214,7 @@ function storyText(){const d=S24();if(!d.length)return;const ri=rankMap(d,'ipc')
   const por=PORTES.filter(p=>g[p]).map(p=>({p,m:avg(g[p]),n:g[p].length})).sort((a,b)=>b.m-a.m);
   $('fh-4').textContent=`${f1(mx.igov-mn.igov)} pontos separam o primeiro do último colocado`;
   $('ft-4').innerHTML=`<p>Em 2024, o iGov-Jus vai de <strong>${f1(mn.igov)}</strong> (${mn.sigla}) a <strong>${f1(mx.igov)}</strong> (${mx.sigla}), com mediana de ${f1(med(ig))}.</p><p>Por porte, as médias ficam próximas: ${(t=>t.length>1?t.slice(0,-1).join('; ')+' e '+t[t.length-1]:t.join(''))(por.map(x=>`${f1(x.m)} nos ${x.n} tribunais de ${x.p.toLowerCase()} porte`))}.</p>`}
-function storyInit(){storyText();ufInit();const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const k=e.target.dataset.chart;needEcharts().then(()=>{const o=STORY_CHARTS[k]();if(o)chart(e.target.id,o)}).catch(err=>console.error(err))}),{rootMargin:'200px 0px'});document.querySelectorAll('.story-chart').forEach(el=>io.observe(el))}
+function storyInit(){storyText();ufInit();renderHome();const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const k=e.target.dataset.chart;needEcharts().then(()=>{const o=STORY_CHARTS[k]();if(o)chart(e.target.id,o)}).catch(err=>console.error(err))}),{rootMargin:'200px 0px'});document.querySelectorAll('.story-chart').forEach(el=>io.observe(el))}
 /* Rolagem suave para âncoras, indicador de capítulo e barra de leitura */
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-scroll],.story-nav a');if(!a)return;const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})});
 (function(){const links=[...document.querySelectorAll('.story-nav a')];const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle('on',l.dataset.cap===e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});document.querySelectorAll('.chap').forEach(c=>io.observe(c));
@@ -273,3 +279,6 @@ function ufRender(uf){const card=$('uf_card');if(!uf){card.innerHTML='<p class="
    <ul class="uf-dims">${rows}</ul>
    <p class="uf-note">Barra: escore do tribunal (0 a 100). Traço vertical: mediana dos ${N} tribunais. À direita, a posição em cada dimensão.</p>
    <button type="button" class="linkbtn big" data-go="rankings">Ver o ranking completo</button>`}
+
+function renderHome(){const el=$('home_top');if(!el)return;const d=byYear(2024).filter(r=>num(r.igov)!==null).sort((a,b)=>b.igov-a.igov).slice(0,5);if(!d.length)return;
+  el.innerHTML=d.map((r,i)=>`<li><span class="pos">${i+1}º</span><span class="nm">${r.sigla}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,r.igov))}%;background:${CORES[r.porte]}"></i></span><b>${f1(r.igov)}</b></li>`).join('')}
