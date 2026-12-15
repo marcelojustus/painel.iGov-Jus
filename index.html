@@ -39,12 +39,12 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="data/tribunais.json" as="fetch" crossorigin>
   <!-- Fonte e CSS do mapa carregados sem bloquear a primeira pintura -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Jost:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Jost:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"></noscript>
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
-<header class="topbar"><div class="mark" role="img" aria-label="Balança da justiça"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v21M10 27h12M16 4.5l0 0M5 9h22"/><circle cx="16" cy="4" r="1.3" fill="currentColor"/><path d="M5 9l-3.5 8h7L5 9zM27 9l-3.5 8h7L27 9z" transform="translate(0 0)"/><path d="M1.5 17a3.5 2.2 0 0 0 7 0M23.5 17a3.5 2.2 0 0 0 7 0"/></svg></div><div><h1>Painel <em>iGov-Jus</em></h1><p>Índice Amplo de Governança da Justiça</p></div></header>
+<header class="topbar"><div class="mark" role="img" aria-label="Balança da justiça"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v21M10 27h12M16 4.5l0 0M5 9h22"/><circle cx="16" cy="4" r="1.3" fill="currentColor"/><path d="M5 9l-3.5 8h7L5 9zM27 9l-3.5 8h7L27 9z" transform="translate(0 0)"/><path d="M1.5 17a3.5 2.2 0 0 0 7 0M23.5 17a3.5 2.2 0 0 0 7 0"/></svg></div><div><h1>Painel iGov-Jus</h1><p>Índice Amplo de Governança da Justiça</p></div></header>
 <nav id="tabs" class="tabs" aria-label="Seções do painel">
   <button class="tab active" data-view="intro">A história</button><button class="tab" data-view="method">Metodologia</button><button class="tab" data-view="rankings">Rankings</button><button class="tab" data-view="series">Séries temporais</button><button class="tab" data-view="correlations">Correlações</button><button class="tab" data-view="scatter">Dispersão</button><button class="tab" data-view="compare">Comparação de índices</button><button class="tab" data-view="map">Mapa</button><button class="tab" data-view="distribution">Distribuição</button><button class="tab" data-view="data">Dados</button>
 </nav>
@@ -57,9 +57,9 @@
   <div class="story">
     <div class="hero">
       <p class="hero-eyebrow">Painel iGov-Jus · Primeira etapa: Justiça Estadual</p>
-      <h2>Produtividade basta para avaliar <em>um tribunal?</em></h2>
+      <h2>Produtividade <em>basta</em> para avaliar um tribunal?</h2>
       <p class="hero-lead">O CNJ classifica os tribunais pelo IPC-Jus, um índice de produtividade comparada. O iGov-Jus mantém essa medida e a combina com outras quatro dimensões (transparência, governança de tecnologia, gestão do acesso à justiça e gestão do fluxo processual) para avaliar os 27 Tribunais de Justiça estaduais de forma mais ampla.</p>
-      <div class="hero-cta"><a class="btn-light" href="#cap-oque" data-scroll>Começar a leitura ↓</a><button type="button" class="btn-ghost" data-go="rankings">Ir direto aos dados</button></div>
+      <p class="hero-meta">8 capítulos · cerca de 7 minutos de leitura · dados de 2024</p><div class="hero-cta"><a class="btn-light" href="#cap-oque" data-scroll>Começar a leitura ↓</a><button type="button" class="btn-ghost" data-go="rankings">Ir direto aos dados</button></div>
       <ol class="hero-index"><li><a href="#cap-oque" data-scroll><span>01</span>O que é</a></li><li><a href="#cap-problema" data-scroll><span>02</span>O problema</a></li><li><a href="#cap-perguntas" data-scroll><span>03</span>As perguntas</a></li><li><a href="#cap-metodo" data-scroll><span>04</span>Como medimos</a></li><li><a href="#cap-achados" data-scroll><span>05</span>O que os dados mostram</a></li><li><a href="#cap-uso" data-scroll><span>06</span>Para que serve</a></li><li><a href="#cap-explore" data-scroll><span>07</span>Explore os dados</a></li><li><a href="#cap-equipe" data-scroll><span>08</span>Quem faz</a></li></ol>
     </div>
 
@@ -80,7 +80,7 @@
     </section>
 
     <section class="chap" id="cap-problema">
-      <header class="chap-head"><p class="k"><span>02</span>O problema</p><div><h2>Um Judiciário caro, demandado e <em>congestionado</em></h2></div></header>
+      <header class="chap-head"><p class="k"><span>02</span>O problema</p><div><h2>Cerca de R$ 690 por habitante em 2024, e <em>80,6 milhões de processos</em> ainda à espera</h2></div></header>
       <div class="facts" aria-label="Números da Justiça em 2024 (CNJ, 2025)">
         <div class="fact"><strong>R$ 146,5 bi</strong><span>despesas totais do Judiciário em 2024 (1,2% do PIB)</span></div>
         <div class="fact"><strong>39,4 mi</strong><span>novos processos ingressados</span></div>
@@ -148,16 +148,23 @@
     </section>
 
     <section class="chap" id="cap-perguntas">
-      <header class="chap-head"><p class="k"><span>03</span>As perguntas</p><div><h2>O que os dados buscam <em>responder</em></h2><p class=chap-sub>A proposta é avaliada de forma exploratória, sem pretensão de validação definitiva, a partir de três perguntas.</p></div></header>
+      <header class="chap-head"><p class="k"><span>03</span>As perguntas</p><div><h2>Três perguntas antes dos números</h2><p class=chap-sub>A proposta é avaliada de forma exploratória, sem pretensão de validação definitiva, a partir de três perguntas.</p></div></header>
       <div class="qs">
         <a class="q" href="#achado-1" data-scroll><span class="qn">1</span><h3>Medir produtividade é o mesmo que medir governança?</h3><p>Se o iGov-Jus reproduzisse a ordem do IPC-Jus, as outras dimensões não acrescentariam informação. A comparação dos dois rankings mostra se o índice amplo reproduz ou reclassifica os tribunais.</p><em>Ver resposta ↓</em></a>
         <a class="q" href="#achado-2" data-scroll><span class="qn">2</span><h3>As dimensões medem coisas diferentes?</h3><p>Correlações baixas ou moderadas são compatíveis com dimensões complementares; correlações muito altas indicariam redundância.</p><em>Ver resposta ↓</em></a>
         <a class="q" href="#achado-3" data-scroll><span class="qn">3</span><h3>Pesos iguais produzem influência igual?</h3><p>Todas as dimensões pesam 0,20, mas as mais dispersas diferenciam mais os tribunais. As distribuições mostram quais dimensões, de fato, movem o índice.</p><em>Ver resposta ↓</em></a>
       </div>
+      <div class="bet" id="bet">
+        <p class="bet-k">Antes de continuar</p>
+        <h3>Qual é o seu palpite?</h3>
+        <p>Quando a produtividade deixa de ser o único critério, quantos dos 27 tribunais mudam pelo menos cinco posições no ranking?</p>
+        <div class="bet-opts" role="group" aria-label="Seu palpite"><button type="button" data-lo="0" data-hi="4">Até 4</button><button type="button" data-lo="5" data-hi="9">De 5 a 9</button><button type="button" data-lo="10" data-hi="14">De 10 a 14</button><button type="button" data-lo="15" data-hi="27">15 ou mais</button></div>
+        <p class="bet-fb" id="bet_fb" aria-live="polite"></p>
+      </div>
     </section>
 
     <section class="chap" id="cap-metodo">
-      <header class="chap-head"><p class="k"><span>04</span>Como medimos</p><div><h2>Cinco dimensões, <em>uma média</em></h2><p class=chap-sub>Cada dimensão vai de 0 a 100, e valores maiores indicam melhor desempenho relativo. Três vêm de indicadores do CNJ; duas foram desenvolvidas neste estudo.</p></div></header>
+      <header class="chap-head"><p class="k"><span>04</span>Como medimos</p><div><h2>Cinco dimensões, uma média</h2><p class=chap-sub>Cada dimensão vai de 0 a 100, e valores maiores indicam melhor desempenho relativo. Três vêm de indicadores do CNJ; duas foram desenvolvidas neste estudo.</p></div></header>
       <div class="dims">
         <article class="dimcard d1"><p class="dc-tag">CNJ, modificado</p><h3>IPC-Jus* modificado</h3><p class="dc-full">Índice de Produtividade Comparada da Justiça</p><dl><dt>Capta</dt><dd>Eficiência técnica na baixa de processos.</dd><dt>Cálculo</dt><dd>DEA (modelo CCR, orientado ao <em>output</em>): processos baixados como <em>output</em>; despesa e pessoal como <em>inputs</em>. A modificação acrescenta a população como <em>input</em>, como <em>proxy</em> da demanda potencial.</dd><dt>Fonte</dt><dd>CNJ, <em>Justiça em Números 2025</em>; SIDRA/IBGE.</dd></dl></article>
         <article class="dimcard d2"><p class="dc-tag">CNJ</p><h3>“ITP-Jus”</h3><p class="dc-full">Ranking da Transparência do Poder Judiciário</p><dl><dt>Capta</dt><dd>Transparência e <em>accountability</em>.</dd><dt>Cálculo</dt><dd>Percentual de atendimento aos itens aplicáveis a cada órgão. Mede conformidade com requisitos de transparência ativa.</dd><dt>Fonte</dt><dd>CNJ. “ITP-Jus” é uma abreviação deste estudo, não uma denominação oficial.</dd></dl></article>
@@ -172,15 +179,16 @@
     </section>
 
     <section class="chap" id="cap-achados">
-      <header class="chap-head"><p class="k"><span>05</span>O que os dados mostram</p><div><h2>O que os dados <em>mostram</em></h2><p class=chap-sub>Resultados de 2024, o único ano com as cinco dimensões disponíveis.</p></div></header>
-      <article class="finding" id="achado-1"><div class="f-text"><p class="f-q">Pergunta 1</p><h3>Ampliar a medida reordena os tribunais</h3><div id="ft-1" class="f-body"></div></div><figure class="f-fig"><div id="sc_slope" class="story-chart h-slope" data-chart="slope"></div><figcaption>Posições em 2024 no IPC-Jus (CNJ) e no iGov-Jus. Tribunais empatados recebem a mesma posição. Em cor, mudanças de 8 posições ou mais.</figcaption></figure></article>
-      <article class="finding" id="achado-2"><div class="f-text"><p class="f-q">Pergunta 2</p><h3>As dimensões captam aspectos diferentes</h3><div id="ft-2" class="f-body"></div></div><figure class="f-fig"><div id="sc_corr" class="story-chart h-corr" data-chart="corr"></div><figcaption>Correlação de Pearson entre as cinco dimensões, 27 tribunais, 2024.</figcaption></figure></article>
-      <article class="finding" id="achado-3"><div class="f-text"><p class="f-q">Pergunta 3</p><h3>Pesos iguais, influência desigual</h3><div id="ft-3" class="f-body"></div></div><figure class="f-fig"><div id="sc_strip" class="story-chart h-strip" data-chart="strip"></div><figcaption>Cada ponto é um tribunal. Entre parênteses, o desvio-padrão (dp) e a correlação (r) da dimensão com o iGov-Jus, em 2024.</figcaption></figure></article>
-      <article class="finding" id="achado-4"><div class="f-text"><p class="f-q">Panorama</p><h3>Onde estão os resultados</h3><div id="ft-4" class="f-body"></div><button type="button" class="linkbtn big" data-go="rankings">Ver o ranking completo →</button></div><figure class="f-fig"><div id="sc_map" class="story-chart h-map" data-chart="map"></div><figcaption>iGov-Jus por unidade da federação, 2024. Fonte: elaboração própria com dados do CNJ (2025).</figcaption></figure></article>
+      <header class="chap-head"><p class="k"><span>05</span>O que os dados mostram</p><div><h2>O que muda quando a produtividade deixa de ser o <em>único critério</em></h2><p class=chap-sub>Resultados de 2024, o único ano com as cinco dimensões disponíveis.</p></div></header>
+      <article class="finding" id="achado-1"><div class="f-text"><p class="f-q">Pergunta 1</p><h3 id="fh-1">Ampliar a medida reordena os tribunais</h3><div id="ft-1" class="f-body"></div></div><figure class="f-fig"><div id="sc_slope" class="story-chart h-slope" data-chart="slope"></div><figcaption>Posições em 2024 no IPC-Jus (CNJ) e no iGov-Jus. Tribunais empatados recebem a mesma posição. Em cor, mudanças de 8 posições ou mais.</figcaption></figure></article>
+      <article class="finding" id="achado-2"><div class="f-text"><p class="f-q">Pergunta 2</p><h3 id="fh-2">As dimensões captam aspectos diferentes</h3><div id="ft-2" class="f-body"></div></div><figure class="f-fig"><div id="sc_corr" class="story-chart h-corr" data-chart="corr"></div><figcaption>Correlação de Pearson entre as cinco dimensões, 27 tribunais, 2024.</figcaption></figure></article>
+      <article class="finding" id="achado-3"><div class="f-text"><p class="f-q">Pergunta 3</p><h3 id="fh-3">Pesos iguais, influência desigual</h3><div id="ft-3" class="f-body"></div></div><figure class="f-fig"><div id="sc_strip" class="story-chart h-strip" data-chart="strip"></div><figcaption>Cada ponto é um tribunal. Entre parênteses, o desvio-padrão (dp) e a correlação (r) da dimensão com o iGov-Jus, em 2024.</figcaption></figure></article>
+      <article class="finding" id="achado-4"><div class="f-text"><p class="f-q">Panorama</p><h3 id="fh-4">Onde estão os resultados</h3><div id="ft-4" class="f-body"></div><button type="button" class="linkbtn big" data-go="rankings">Ver o ranking completo →</button></div><figure class="f-fig"><div id="sc_map" class="story-chart h-map" data-chart="map"></div><figcaption>iGov-Jus por unidade da federação, 2024. Fonte: elaboração própria com dados do CNJ (2025).</figcaption></figure></article>
+      <article class="finding" id="achado-5"><div class="f-text"><p class="f-q">Seu estado</p><h3>E o tribunal do seu estado?</h3><div class="f-body"><p>Escolha uma unidade da federação para ver a posição do tribunal no IPC-Jus e no iGov-Jus, e o escore em cada dimensão, comparado com a mediana dos 27.</p></div><label class="uf-pick">Unidade da federação<select id="uf_sel"><option value="">Escolha…</option></select></label></div><figure class="f-fig uf-card" id="uf_card" aria-live="polite"><p class="uf-empty">O resultado aparece aqui.</p></figure></article>
     </section>
 
     <section class="chap" id="cap-uso">
-      <header class="chap-head"><p class="k"><span>06</span>Para que serve</p><div><h2>Usos e <em>limites</em> do índice</h2></div></header>
+      <header class="chap-head"><p class="k"><span>06</span>Para que serve</p><div><h2>O que o índice permite afirmar, e <em>o que não permite</em></h2></div></header>
       <div class="uses">
         <div class="use"><h3>Avaliar além da produtividade</h3><p>Oferece uma medida de desempenho que considera transparência, tecnologia, acesso à justiça e fluxo processual, ao lado da produtividade.</p></div>
         <div class="use"><h3>Comparar com dados públicos</h3><p>Usa dados públicos e replicáveis, principalmente do CNJ, e disponibiliza a base derivada para consulta e download.</p></div>
@@ -198,21 +206,18 @@
     </section>
 
     <section class="chap" id="cap-explore">
-      <header class="chap-head"><p class="k"><span>07</span>Explore os dados</p><div><h2>Do resumo aos <em>detalhes</em></h2><p class=chap-sub>Todas as visualizações permitem trocar indicador e ano. Os gráficos podem ser baixados em PNG, e a tabela, em CSV.</p></div></header>
-      <nav class="explore" aria-label="Seções do painel">
-        <button type="button" data-go="rankings"><strong>Rankings</strong><span>Os 27 tribunais ordenados por indicador e ano</span></button>
-        <button type="button" data-go="compare"><strong>Comparação de índices</strong><span>Posições de cada tribunal em dois índices</span></button>
-        <button type="button" data-go="map"><strong>Mapa</strong><span>Indicadores por unidade da federação</span></button>
-        <button type="button" data-go="series"><strong>Séries temporais</strong><span>Produtividade, força de trabalho e despesas, 2009–2024</span></button>
-        <button type="button" data-go="correlations"><strong>Correlações</strong><span>Matrizes de Pearson por ano</span></button>
-        <button type="button" data-go="scatter"><strong>Dispersão</strong><span>Relação entre dois indicadores, com reta de ajuste</span></button>
-        <button type="button" data-go="distribution"><strong>Distribuição</strong><span>Densidade das dimensões em escore z</span></button>
-        <button type="button" data-go="data"><strong>Dados</strong><span>Tabela completa e download em CSV</span></button>
-      </nav>
+      <header class="chap-head"><p class="k"><span>07</span>Explore os dados</p><div><h2>Explore os dados por conta própria</h2><p class=chap-sub>Todas as visualizações permitem trocar indicador e ano. Os gráficos podem ser baixados em PNG, e a tabela, em CSV.</p></div></header>
+      <div class="explore-main">
+        <button type="button" data-go="rankings"><span class="ex-k">Comece por aqui</span><strong>Rankings</strong><span>Os 27 tribunais ordenados por indicador e ano</span></button>
+        <button type="button" data-go="compare"><span class="ex-k">Compare</span><strong>Comparação de índices</strong><span>A posição de cada tribunal em dois índices, lado a lado</span></button>
+        <button type="button" data-go="map"><span class="ex-k">Localize</span><strong>Mapa</strong><span>Os indicadores por unidade da federação</span></button>
+      </div>
+      <p class="explore-more-k">Outras seções</p>
+      <nav class="explore-more" aria-label="Outras seções do painel"><button type="button" data-go="series">Séries temporais</button><button type="button" data-go="correlations">Correlações</button><button type="button" data-go="scatter">Dispersão</button><button type="button" data-go="distribution">Distribuição</button><button type="button" data-go="data">Dados e CSV</button><button type="button" data-go="method">Metodologia</button></nav>
     </section>
 
     <section class="chap" id="cap-equipe">
-      <header class="chap-head"><p class="k"><span>08</span>Quem faz</p><div><h2>Equipe, citação e <em>independência</em></h2></div></header>
+      <header class="chap-head"><p class="k"><span>08</span>Quem faz</p><div><h2>Quem fez e como citar</h2></div></header>
       <div class="team-grid">
         <figure class="member"><div class="avatar"><img src="equipe/membro-1.webp" alt="Foto de Marcelo Justus" width="170" height="170" loading="lazy" decoding="async" onerror="this.remove()"><span aria-hidden="true">MJ</span></div><figcaption><strong>Marcelo Justus</strong><span>Coordenação</span><em>Instituto de Economia, Unicamp</em></figcaption></figure>
         <figure class="member"><div class="avatar"><img src="equipe/membro-2.webp" alt="Foto de Luciano Benetti Timm" width="170" height="170" loading="lazy" decoding="async" onerror="this.remove()"><span aria-hidden="true">LT</span></div><figcaption><strong>Luciano Benetti Timm</strong><span>Coordenação Adjunta</span><em>IDP, São Paulo</em></figcaption></figure>
@@ -240,5 +245,5 @@
 </main>
 <footer>Painel iGov-Jus – Índice Amplo de Governança da Justiça · Primeira etapa: Justiça Estadual · <span id="footer-count"></span><br><small>“ITP-Jus” é uma abreviação adotada neste estudo para a pontuação do Ranking da Transparência do Poder Judiciário, do CNJ; não se trata de um índice oficial do CNJ.</small></footer>
 <!-- ECharts e Leaflet são carregados por app.js só quando uma aba com gráfico ou mapa é aberta -->
-<script src="app.js?v=25" defer></script>
+<script src="app.js?v=27" defer></script>
 </body></html>

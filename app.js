@@ -31,14 +31,14 @@ function options(el,entries,selected){el.innerHTML='';for(const [text,value] of 
 function fillOptions(el,obj,selected){options(el,Object.entries(obj).map(([k,v])=>[k,v]),selected)}
 function years(el){const ys=unique(rows.map(r=>String(r.ano))).sort((a,b)=>+a-+b);options(el,ys.map(y=>[y,y]),ys.includes('2024')?'2024':ys[ys.length-1])}
 const year=id=>Number($(id).value),byYear=y=>rows.filter(r=>+r.ano===+y);
-const FONT='Inter, system-ui, sans-serif',INK='#182433',GRID='#e8edf2';
+const FONT='"IBM Plex Sans", system-ui, sans-serif',INK='#182433',GRID='#e8edf2';
 const PALETTE=['#245b85','#e08a2c','#2f9e77','#c2410c','#7c5cbf','#0e9aa7','#d6456b','#8a9a1f','#5b6d80','#b8860b','#3b82c4','#a23b72','#4c9f38','#e5a100','#6b4e9b','#1f7a8c','#c44536','#6a994e','#bc6c25','#457b9d','#8d5a97','#2a9d8f','#e76f51','#7a8b99','#9c6644','#2b6cb0','#d97706'];
 const charts={};
 const nf=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:2});
 const fx=(v,d=2)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const f2=v=>fx(v,2);
 const TIP={confine:true,backgroundColor:'#fff',borderColor:'#dbe3ec',borderWidth:1,padding:[8,12],textStyle:{color:INK,fontSize:12,fontFamily:FONT},extraCssText:'box-shadow:none;border-radius:0'};
-function base(title,extra={}){const {sub,...ex}=extra;return {color:PALETTE,animationDuration:450,textStyle:{fontFamily:FONT,color:'#34475a'},title:{text:title,subtext:sub||'',left:'center',top:10,itemGap:6,textStyle:{fontSize:19,fontWeight:400,color:INK,fontFamily:'Jost, Inter, sans-serif'},subtextStyle:{fontSize:12,fontWeight:500,color:'#8a97a6',fontFamily:'"IBM Plex Mono", monospace'}},toolbox:{right:10,top:6,itemSize:15,iconStyle:{borderColor:'#8a97a6'},emphasis:{iconStyle:{borderColor:'#245b85'}},feature:{saveAsImage:{title:'Baixar imagem (PNG)',name:'igov-jus_'+norm(title).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pixelRatio:2,backgroundColor:'#fff'}}},...ex,tooltip:{...TIP,...(ex.tooltip||{})}}}
+function base(title,extra={}){const {sub,...ex}=extra;return {color:PALETTE,animationDuration:450,textStyle:{fontFamily:FONT,color:'#34475a'},title:{text:title,subtext:sub||'',left:'center',top:10,itemGap:6,textStyle:{fontSize:18,fontWeight:500,color:INK,fontFamily:'"IBM Plex Sans", sans-serif'},subtextStyle:{fontSize:12,fontWeight:500,color:'#8a97a6',fontFamily:'"IBM Plex Mono", monospace'}},toolbox:{right:10,top:6,itemSize:15,iconStyle:{borderColor:'#8a97a6'},emphasis:{iconStyle:{borderColor:'#245b85'}},feature:{saveAsImage:{title:'Baixar imagem (PNG)',name:'igov-jus_'+norm(title).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pixelRatio:2,backgroundColor:'#fff'}}},...ex,tooltip:{...TIP,...(ex.tooltip||{})}}}
 const legendBottom={type:'scroll',bottom:8,icon:'rect',itemWidth:10,itemHeight:10,textStyle:{color:'#34475a'}};
 const valueAxis=(name,gap,extra={})=>({type:'value',scale:true,name,nameLocation:'middle',nameGap:gap,nameTextStyle:{color:'#34475a',fontSize:12,fontWeight:500},axisLine:{show:false},axisTick:{show:false},axisLabel:{color:'#64748b',formatter:v=>nf.format(v)},splitLine:{lineStyle:{color:GRID}},...extra});
 const catAxis=(data,extra={})=>({type:'category',data,axisTick:{show:false},axisLine:{lineStyle:{color:'#cbd6e2'}},axisLabel:{color:'#34475a',fontSize:11,interval:0},...extra});
@@ -175,7 +175,7 @@ const STORY_CHARTS={
     const grp={};d.forEach(r=>{(grp[ri[r.sigla]]=grp[ri[r.sigla]]||[]).push(r.sigla.replace('TJ',''))});
     series.push({type:'scatter',silent:true,symbolSize:0,z:5,data:Object.entries(grp).map(([k,v])=>({value:[0,+k],label:{show:true,position:'left',formatter:`${v.join(', ')} ${k}º`,fontSize:11,color:'#64748b'}}))});
     return base('',{toolbox:{show:false},grid:{left:96,right:84,top:46,bottom:16},xAxis:{type:'value',min:0,max:1,show:false},yAxis:{type:'value',inverse:true,min:1,max:N,show:false},
-      graphic:[{type:'text',left:8,top:10,style:{text:'IPC-Jus (CNJ)',font:'600 13px Inter, sans-serif',fill:INK}},{type:'text',right:8,top:10,style:{text:'iGov-Jus',font:'600 13px Inter, sans-serif',fill:INK}}],tooltip:{trigger:'item'},series})},
+      graphic:[{type:'text',left:8,top:10,style:{text:'IPC-Jus (CNJ)',font:'600 13px "IBM Plex Sans", sans-serif',fill:INK}},{type:'text',right:8,top:10,style:{text:'iGov-Jus',font:'600 13px "IBM Plex Sans", sans-serif',fill:INK}}],tooltip:{trigger:'item'},series})},
   corr(){const d=S24(),n=DIMS.map(k=>SHORT[k]),data=[];
     DIMS.forEach((a,yi)=>DIMS.forEach((b,xi)=>{if(xi<yi)data.push([xi,yi,pearson(col(d,a),col(d,b))]);else if(xi===yi)data.push({value:[xi,yi,1],itemStyle:{color:'#eef2f6'},label:{color:'#9aa8b6'}})}));
     const nw=$('sc_corr').clientWidth<560;return base('',{toolbox:{show:false},grid:nw?{left:2,right:4,top:8,bottom:6,containLabel:true}:{left:100,right:20,top:16,bottom:70},xAxis:catAxis(n,{axisLine:{show:false},axisLabel:{rotate:nw?40:30,color:'#34475a',fontSize:nw?10:11}}),yAxis:catAxis(n,{inverse:true,axisLine:{show:false},axisLabel:{color:'#34475a',fontSize:nw?10:11}}),
@@ -194,16 +194,21 @@ const STORY_CHARTS={
 };
 function storyText(){const d=S24();if(!d.length)return;const ri=rankMap(d,'ipc'),rg=rankMap(d,'igov'),mv=d.map(r=>({s:r.sigla,a:ri[r.sigla],b:rg[r.sigla],dl:ri[r.sigla]-rg[r.sigla]})).sort((x,y)=>y.dl-x.dl);
   const n5=mv.filter(m=>Math.abs(m.dl)>=5).length,n0=mv.filter(m=>m.dl===0).length,u=mv.slice(0,2),dn=mv.slice(-2).reverse();
-  $('ft-1').innerHTML=`<p>Entre o IPC-Jus do CNJ e o iGov-Jus, <strong>${n5} dos ${d.length} tribunais mudam cinco posições ou mais</strong>${n0?`, e ${n0===1?'apenas um permanece':'apenas '+n0+' permanecem'} na mesma posição`:''}.</p><p>O ${u[0].s} passa do ${u[0].a}º para o ${u[0].b}º lugar, e o ${u[1].s}, do ${u[1].a}º para o ${u[1].b}º. No sentido oposto, o ${dn[0].s} cai do ${dn[0].a}º para o ${dn[0].b}º, e o ${dn[1].s}, do ${dn[1].a}º para o ${dn[1].b}º.</p><p>A resposta à primeira pergunta é negativa: o índice amplo não reproduz a ordem dada pela produtividade.</p>`;
+  $('fh-1').textContent=`${n5} dos ${d.length} tribunais mudam cinco posições ou mais`;
+  $('ft-1').innerHTML=`<div id="bet_res"></div><p>Entre o IPC-Jus do CNJ e o iGov-Jus, <strong>${n5} dos ${d.length} tribunais mudam cinco posições ou mais</strong>${n0?`, e ${n0===1?'apenas um permanece':'apenas '+n0+' permanecem'} na mesma posição`:''}.</p><p>O ${u[0].s} passa do ${u[0].a}º para o ${u[0].b}º lugar, e o ${u[1].s}, do ${u[1].a}º para o ${u[1].b}º. No sentido oposto, o ${dn[0].s} cai do ${dn[0].a}º para o ${dn[0].b}º, e o ${dn[1].s}, do ${dn[1].a}º para o ${dn[1].b}º.</p><p>A resposta à primeira pergunta é negativa: o índice amplo não reproduz a ordem dada pela produtividade.</p>`;
   const pr=[];DIMS.forEach((a,i)=>DIMS.slice(i+1).forEach(b=>pr.push({a,b,r:pearson(col(d,a),col(d,b))})));pr.sort((x,y)=>x.r-y.r);
   const hiPos=Math.max(...pr.map(p=>p.r)),strong=pr.filter(p=>Math.abs(p.r)>=.5),rest=pr.filter(p=>Math.abs(p.r)<.5);
+  $('fh-2').textContent=hiPos<.5?'Nenhuma dimensão repete a informação de outra':'As dimensões captam aspectos diferentes';
   $('ft-2').innerHTML=`<p>Nenhum par de dimensões tem correlação positiva alta: a maior é ${fr(hiPos)}.${rest.length?` Os coeficientes vão de ${fr(Math.min(...rest.map(p=>p.r)))} a ${fr(Math.max(...rest.map(p=>p.r)))}`:''}${strong.length?`, com ${strong.length===1?'uma exceção':strong.length+' exceções'}: ${strong.map(p=>`${SHORT[p.a]} e ${SHORT[p.b]} (r = ${fr(p.r)})`).join('; ')}`:''}.</p><p>Isso é compatível com dimensões que captam aspectos complementares do desempenho. A magnitude das correlações, porém, não é, isoladamente, um teste de robustez.</p>`;
   const ig=col(d,'igov'),st=DIMS.map(k=>{const a=col(d,k);return {k,min:Math.min(...a),max:Math.max(...a),sd:sdev(a),r:pearson(a,ig)}}),bySd=[...st].sort((x,y)=>x.sd-y.sd),byR=[...st].sort((x,y)=>y.r-x.r),lo=bySd[0],hi=bySd[bySd.length-1],top=byR[0];
+  $('fh-3').textContent=Math.abs(lo.r)<.2?`O ${SHORT[lo.k]} pesa 20%, mas quase não diferencia os tribunais`:'Pesos iguais, influência desigual';
   $('ft-3').innerHTML=`<p>Todas as dimensões pesam 0,20, mas não diferenciam os tribunais na mesma medida. O ${SHORT[lo.k]} varia apenas entre ${f1(lo.min)} e ${f1(lo.max)} (desvio-padrão de ${f1(lo.sd)}) e quase não se associa ao índice final (r = ${fr(lo.r)}).</p><p>O ${SHORT[top.k]}, que vai de ${f1(top.min)} a ${f1(top.max)}, é a dimensão mais associada ao iGov-Jus (r = ${fr(top.r)}). O ${SHORT[hi.k]} é o mais disperso (de ${f1(hi.min)} a ${f1(hi.max)}; desvio-padrão de ${f1(hi.sd)}).</p><p>Pesos nominais iguais, portanto, não garantem influência empírica igual.</p>`;
+  storyBet(n5,d.length);
   const srt=[...d].sort((a,b)=>b.igov-a.igov),mx=srt[0],mn=srt[srt.length-1],g={};d.forEach(r=>(g[r.porte]=g[r.porte]||[]).push(r.igov));
   const por=PORTES.filter(p=>g[p]).map(p=>({p,m:avg(g[p]),n:g[p].length})).sort((a,b)=>b.m-a.m);
+  $('fh-4').textContent=`${f1(mx.igov-mn.igov)} pontos separam o primeiro do último colocado`;
   $('ft-4').innerHTML=`<p>Em 2024, o iGov-Jus vai de <strong>${f1(mn.igov)}</strong> (${mn.sigla}) a <strong>${f1(mx.igov)}</strong> (${mx.sigla}), com mediana de ${f1(med(ig))}.</p><p>Por porte, as médias ficam próximas: ${(t=>t.length>1?t.slice(0,-1).join('; ')+' e '+t[t.length-1]:t.join(''))(por.map(x=>`${f1(x.m)} nos ${x.n} tribunais de ${x.p.toLowerCase()} porte`))}.</p>`}
-function storyInit(){storyText();const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const k=e.target.dataset.chart;needEcharts().then(()=>{const o=STORY_CHARTS[k]();if(o)chart(e.target.id,o)}).catch(err=>console.error(err))}),{rootMargin:'200px 0px'});document.querySelectorAll('.story-chart').forEach(el=>io.observe(el))}
+function storyInit(){storyText();ufInit();const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const k=e.target.dataset.chart;needEcharts().then(()=>{const o=STORY_CHARTS[k]();if(o)chart(e.target.id,o)}).catch(err=>console.error(err))}),{rootMargin:'200px 0px'});document.querySelectorAll('.story-chart').forEach(el=>io.observe(el))}
 /* Rolagem suave para âncoras, indicador de capítulo e barra de leitura */
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-scroll],.story-nav a');if(!a)return;const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})});
 (function(){const links=[...document.querySelectorAll('.story-nav a')];const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle('on',l.dataset.cap===e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});document.querySelectorAll('.chap').forEach(c=>io.observe(c));
@@ -239,3 +244,32 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-scroll],.
   matchMedia('(min-width:851px)').addEventListener('change',e=>{if(e.matches)closeSheets()});
   refresh();
 })();
+
+/* ===================== Palpite antes dos dados (lacuna de curiosidade e compromisso) ===================== */
+const BET_KEY='igovjus_palpite';
+const betGet=()=>{try{return JSON.parse(sessionStorage.getItem(BET_KEY)||'null')}catch(e){return null}};
+const betSet=v=>{try{sessionStorage.setItem(BET_KEY,JSON.stringify(v))}catch(e){}};
+let BET_ANS=null,BET_N=27,BET_MEM=null;
+function storyBet(n5,N){BET_ANS=n5;BET_N=N;betPaint()}
+function betPaint(){const g=BET_MEM||betGet();document.querySelectorAll('#bet .bet-opts button').forEach(b=>{const on=g&&+b.dataset.lo===g.lo;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',on?'true':'false')});
+  const fb=$('bet_fb');if(fb)fb.innerHTML=g?`Palpite registrado: <strong>${g.t}</strong>. A resposta está no capítulo 5. <a href="#achado-1" data-scroll>Ver a resposta ↓</a>`:'';
+  const res=$('bet_res');if(!res||BET_ANS===null)return;
+  if(!g){res.innerHTML='';return}
+  const hit=BET_ANS>=g.lo&&BET_ANS<=g.hi;res.innerHTML=`<p class="bet-res ${hit?'hit':'miss'}"><span>Seu palpite: ${g.t}</span><strong>${hit?'Acertou.':'Resposta: '+BET_ANS+'.'}</strong></p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#bet .bet-opts button');if(!b)return;const g={lo:+b.dataset.lo,hi:+b.dataset.hi,t:b.textContent};BET_MEM=g;betSet(g);betPaint()});
+betPaint();
+
+/* ===================== O tribunal do seu estado (efeito de autorreferência) ===================== */
+const UFN={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+function ufInit(){const sel=$('uf_sel');if(!sel)return;const d=S24();const ufs=d.map(r=>r.uf).sort((a,b)=>(UFN[a]||a).localeCompare(UFN[b]||b,'pt-BR'));
+  sel.replaceChildren(new Option('Escolha…',''),...ufs.map(u=>new Option(`${UFN[u]||u} (${u})`,u)));
+  sel.addEventListener('change',()=>ufRender(sel.value))}
+function ufRender(uf){const card=$('uf_card');if(!uf){card.innerHTML='<p class="uf-empty">O resultado aparece aqui.</p>';return}
+  const d=S24(),r=d.find(x=>x.uf===uf);if(!r)return;const N=d.length,ri=rankMap(d,'ipc')[r.sigla],rg=rankMap(d,'igov')[r.sigla],dl=ri-rg;
+  const rows=DIMS.map(k=>{const v=num(r[k]),m=med(col(d,k)),pos=rankMap(d,k)[r.sigla];return `<li><span class="nm">${SHORT[k]}</span><span class="tr"><i class="bar" style="width:${Math.max(0,Math.min(100,v))}%;background:${DIMC[k]}"></i><i class="mk" style="left:${Math.max(0,Math.min(100,m))}%" title="Mediana: ${f1(m)}"></i></span><b>${f1(v)}</b><small>${pos}º</small></li>`}).join('');
+  card.innerHTML=`<header class="uf-h"><span class="uf-k">${UFN[uf]||uf}</span><strong>${r.sigla}</strong><span class="uf-p">${r.porte} porte</span></header>
+   <div class="uf-ranks"><div><span>IPC-Jus (CNJ)</span><strong>${ri}º</strong></div><div class="arr ${dl>0?'up':dl<0?'dn':''}">${dl>0?'▲ sobe '+dl:dl<0?'▼ cai '+(-dl):'= mantém'}${dl?(Math.abs(dl)>1?' posições':' posição'):''}</div><div><span>iGov-Jus</span><strong>${rg}º</strong></div></div>
+   <p class="uf-sub">iGov-Jus: <b>${f1(r.igov)}</b> de 100 · posição ${rg}º de ${N}</p>
+   <ul class="uf-dims">${rows}</ul>
+   <p class="uf-note">Barra: escore do tribunal (0 a 100). Traço vertical: mediana dos ${N} tribunais. À direita, a posição em cada dimensão.</p>
+   <button type="button" class="linkbtn big" data-go="rankings">Ver o ranking completo →</button>`}
