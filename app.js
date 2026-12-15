@@ -31,14 +31,14 @@ function options(el,entries,selected){el.innerHTML='';for(const [text,value] of 
 function fillOptions(el,obj,selected){options(el,Object.entries(obj).map(([k,v])=>[k,v]),selected)}
 function years(el){const ys=unique(rows.map(r=>String(r.ano))).sort((a,b)=>+a-+b);options(el,ys.map(y=>[y,y]),ys.includes('2024')?'2024':ys[ys.length-1])}
 const year=id=>Number($(id).value),byYear=y=>rows.filter(r=>+r.ano===+y);
-const FONT='"IBM Plex Sans", system-ui, sans-serif',INK='#182433',GRID='#e8edf2';
+const FONT='"Source Sans 3", system-ui, sans-serif',INK='#182433',GRID='#e8edf2';
 const PALETTE=['#245b85','#e08a2c','#2f9e77','#c2410c','#7c5cbf','#0e9aa7','#d6456b','#8a9a1f','#5b6d80','#b8860b','#3b82c4','#a23b72','#4c9f38','#e5a100','#6b4e9b','#1f7a8c','#c44536','#6a994e','#bc6c25','#457b9d','#8d5a97','#2a9d8f','#e76f51','#7a8b99','#9c6644','#2b6cb0','#d97706'];
 const charts={};
 const nf=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:2});
 const fx=(v,d=2)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const f2=v=>fx(v,2);
 const TIP={confine:true,backgroundColor:'#fff',borderColor:'#dbe3ec',borderWidth:1,padding:[8,12],textStyle:{color:INK,fontSize:12,fontFamily:FONT},extraCssText:'box-shadow:none;border-radius:0'};
-function base(title,extra={}){const {sub,...ex}=extra;return {color:PALETTE,animationDuration:450,textStyle:{fontFamily:FONT,color:'#34475a'},title:{text:title,subtext:sub||'',left:'center',top:10,itemGap:6,textStyle:{fontSize:18,fontWeight:500,color:INK,fontFamily:'"IBM Plex Sans", sans-serif'},subtextStyle:{fontSize:12,fontWeight:500,color:'#8a97a6',fontFamily:'"IBM Plex Mono", monospace'}},toolbox:{right:10,top:6,itemSize:15,iconStyle:{borderColor:'#8a97a6'},emphasis:{iconStyle:{borderColor:'#245b85'}},feature:{saveAsImage:{title:'Baixar imagem (PNG)',name:'igov-jus_'+norm(title).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pixelRatio:2,backgroundColor:'#fff'}}},...ex,tooltip:{...TIP,...(ex.tooltip||{})}}}
+function base(title,extra={}){const {sub,...ex}=extra;return {color:PALETTE,animationDuration:450,textStyle:{fontFamily:FONT,color:'#34475a'},title:{text:title,subtext:sub||'',left:'center',top:10,itemGap:6,textStyle:{fontSize:19,fontWeight:600,color:INK,fontFamily:'"Source Serif 4", Georgia, serif'},subtextStyle:{fontSize:12,fontWeight:500,color:'#8a97a6',fontFamily:'"IBM Plex Mono", monospace'}},toolbox:{right:10,top:6,itemSize:15,iconStyle:{borderColor:'#8a97a6'},emphasis:{iconStyle:{borderColor:'#245b85'}},feature:{saveAsImage:{title:'Baixar imagem (PNG)',name:'igov-jus_'+norm(title).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pixelRatio:2,backgroundColor:'#fff'}}},...ex,tooltip:{...TIP,...(ex.tooltip||{})}}}
 const legendBottom={type:'scroll',bottom:8,icon:'rect',itemWidth:10,itemHeight:10,textStyle:{color:'#34475a'}};
 const valueAxis=(name,gap,extra={})=>({type:'value',scale:true,name,nameLocation:'middle',nameGap:gap,nameTextStyle:{color:'#34475a',fontSize:12,fontWeight:500},axisLine:{show:false},axisTick:{show:false},axisLabel:{color:'#64748b',formatter:v=>nf.format(v)},splitLine:{lineStyle:{color:GRID}},...extra});
 const catAxis=(data,extra={})=>({type:'category',data,axisTick:{show:false},axisLine:{lineStyle:{color:'#cbd6e2'}},axisLabel:{color:'#34475a',fontSize:11,interval:0},...extra});
@@ -175,7 +175,7 @@ const STORY_CHARTS={
     const grp={};d.forEach(r=>{(grp[ri[r.sigla]]=grp[ri[r.sigla]]||[]).push(r.sigla.replace('TJ',''))});
     series.push({type:'scatter',silent:true,symbolSize:0,z:5,data:Object.entries(grp).map(([k,v])=>({value:[0,+k],label:{show:true,position:'left',formatter:`${v.join(', ')} ${k}º`,fontSize:11,color:'#64748b'}}))});
     return base('',{toolbox:{show:false},grid:{left:96,right:84,top:46,bottom:16},xAxis:{type:'value',min:0,max:1,show:false},yAxis:{type:'value',inverse:true,min:1,max:N,show:false},
-      graphic:[{type:'text',left:8,top:10,style:{text:'IPC-Jus (CNJ)',font:'600 13px "IBM Plex Sans", sans-serif',fill:INK}},{type:'text',right:8,top:10,style:{text:'iGov-Jus',font:'600 13px "IBM Plex Sans", sans-serif',fill:INK}}],tooltip:{trigger:'item'},series})},
+      graphic:[{type:'text',left:8,top:10,style:{text:'IPC-Jus (CNJ)',font:'600 13px "Source Sans 3", sans-serif',fill:INK}},{type:'text',right:8,top:10,style:{text:'iGov-Jus',font:'600 13px "Source Sans 3", sans-serif',fill:INK}}],tooltip:{trigger:'item'},series})},
   corr(){const d=S24(),n=DIMS.map(k=>SHORT[k]),data=[];
     DIMS.forEach((a,yi)=>DIMS.forEach((b,xi)=>{if(xi<yi)data.push([xi,yi,pearson(col(d,a),col(d,b))]);else if(xi===yi)data.push({value:[xi,yi,1],itemStyle:{color:'#eef2f6'},label:{color:'#9aa8b6'}})}));
     const nw=$('sc_corr').clientWidth<560;return base('',{toolbox:{show:false},grid:nw?{left:2,right:4,top:8,bottom:6,containLabel:true}:{left:100,right:20,top:16,bottom:70},xAxis:catAxis(n,{axisLine:{show:false},axisLabel:{rotate:nw?40:30,color:'#34475a',fontSize:nw?10:11}}),yAxis:catAxis(n,{inverse:true,axisLine:{show:false},axisLabel:{color:'#34475a',fontSize:nw?10:11}}),
@@ -272,4 +272,4 @@ function ufRender(uf){const card=$('uf_card');if(!uf){card.innerHTML='<p class="
    <p class="uf-sub">iGov-Jus: <b>${f1(r.igov)}</b> de 100 · posição ${rg}º de ${N}</p>
    <ul class="uf-dims">${rows}</ul>
    <p class="uf-note">Barra: escore do tribunal (0 a 100). Traço vertical: mediana dos ${N} tribunais. À direita, a posição em cada dimensão.</p>
-   <button type="button" class="linkbtn big" data-go="rankings">Ver o ranking completo →</button>`}
+   <button type="button" class="linkbtn big" data-go="rankings">Ver o ranking completo</button>`}
