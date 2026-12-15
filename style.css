@@ -275,3 +275,136 @@ select,input[type=search],button.primary{border-radius:0}
  .h-strip{height:calc(100vw + 120px)}
  .h-map{height:calc(100vw - 10px)}
 }
+
+/* =====================================================================
+   Camada editorial (inspirada em luisfelipe-rodri.github.io/site.pessoal)
+   Títulos em Jost, rótulos em IBM Plex Mono, fios finos e losangos;
+   mantém a paleta do painel (azul-marinho #122b40 e azul #245b85).
+   ===================================================================== */
+:root{--display:"Jost","Futura","Century Gothic",Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;--accent:#245b85;--accent-2:#9cc8e6;--line:#dfe6ee}
+::selection{background:var(--accent);color:#fff}
+
+/* Topo e abas */
+.topbar h1{font-family:var(--display);font-weight:400;letter-spacing:-.01em;font-size:clamp(22px,3vw,30px)}
+.topbar h1 em{font-style:italic;color:var(--accent-2)}
+.topbar p{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#9fb6c9}
+.tabs{background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.tab{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#4d5d6e;padding:13px 12px 10px}
+.tab.active{font-weight:600;color:var(--accent);border-bottom:1px solid var(--accent)!important;border-bottom-width:2px!important}
+
+/* Rótulos em monoespaçada */
+.hero-eyebrow,.chap-head .k,.f-q,.dc-tag,.eyebrow,.toc-k,.tb-n,legend,.tsel-label,.badge,.hero-index span,.story-nav a span{font-family:var(--mono)}
+.hero-eyebrow{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.14em}
+.hero-eyebrow::before{content:"";width:36px;height:1px;background:var(--accent-2)}
+.f-q{display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.14em}
+.f-q::before{content:"";width:28px;height:1px;background:var(--accent)}
+
+/* Abertura */
+.hero h2{font-family:var(--display);font-weight:300;letter-spacing:-.02em;line-height:1;font-size:clamp(40px,6.6vw,80px);max-width:15ch}
+.hero h2 em{font-style:italic;color:var(--accent-2);font-weight:300}
+.hero-lead{font-weight:300}
+.btn-light,.btn-ghost{font-weight:500}
+.hero-index a{font-size:13.5px}
+
+/* Cabeçalho de capítulo: coluna de rótulo + título grande */
+.chap-head{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;align-items:baseline;border-top:0;padding-top:0;margin-bottom:44px}
+.chap-head .k{margin:0;padding-top:12px;border-top:1px solid var(--accent);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;gap:10px}
+.chap-head .k span{color:#8aa3b8}
+.chap-head h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.015em;color:#122b40;max-width:22ch;text-wrap:balance}
+.chap-head h2 em{font-style:italic;color:var(--accent)}
+.chap-sub{font-weight:300;font-size:17px}
+.chap{border-bottom:1px solid var(--line);padding-bottom:clamp(48px,7vw,88px)}
+.chap:last-child{border-bottom:0}
+@media(min-width:900px){.chap>.prose-s,.chap>.pull,.chap>details,.chap>.participe,.chap>.stage-note,.chap>.fact-source{margin-left:240px}}
+@media(max-width:820px){.chap-head{grid-template-columns:1fr;gap:16px;margin-bottom:28px}.chap-head .k{justify-self:start;padding-right:28px}}
+.prose-s p:first-child{font-size:19px;font-weight:300;color:#122b40}
+.pull{font-family:var(--display);font-weight:300;font-style:italic;font-size:clamp(21px,2.6vw,28px);border-left:1px solid var(--accent);padding-left:28px;color:#143f60}
+
+/* Títulos internos */
+.f-text h3,.q h3,.dimcard h3,.use h3,.credits h3,.cautions h3,.hr-head h3{font-family:var(--display);font-weight:500;letter-spacing:-.005em}
+.f-text h3{font-size:clamp(24px,2.8vw,32px);font-weight:400;line-height:1.15}
+.fact strong{font-family:var(--display);font-weight:400;letter-spacing:-.01em}
+.fact{background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent)}
+.fact span{color:#526274}
+
+/* Cartões: fios finos, grade sem espaçamento como no site de referência */
+.qs,.uses{gap:1px;background:var(--line);border:1px solid var(--line)}
+.q,.use{border:0;background:#fff}
+.use{border-top:0}
+.q:hover{background:#f7fafd}
+.qn{font-family:var(--mono);font-weight:500;background:transparent;color:var(--accent);border:1px solid var(--accent);width:30px;height:30px;font-size:13px}
+.dimcard{border:1px solid var(--line);border-top-width:3px}
+.dimcard dt{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:#6b7c8d;padding-top:2px}
+.dimcard.dea{background:#f7fafd}
+.dim strong{font-family:var(--display);font-weight:500}
+.dim span{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.formula{border:1px solid var(--line)}
+.cautions{background:#fff;border:1px solid var(--line);border-left:3px solid #c98a12}
+.explore{gap:1px;background:var(--line);border:1px solid var(--line)}
+.explore button{border:0;background:#fff}
+.explore button:hover{background:#f7fafd}
+.explore strong{font-family:var(--display);font-weight:500;font-size:16px}
+.f-fig,.panel{border-color:var(--line)}
+.credits>div{border:1px solid var(--line)}
+.member strong{font-family:var(--display);font-weight:500;font-size:16px}
+.member span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.cite{font-family:var(--mono);font-size:12px!important;line-height:1.7}
+
+/* Índice dos capítulos com losangos */
+.story-nav a{border-left:1px solid var(--line);position:relative;padding-left:16px}
+.story-nav a::before{content:"";position:absolute;left:-5px;top:12px;width:8px;height:8px;background:#fff;border:1px solid #9fb6c9;transform:rotate(45deg)}
+.story-nav a.on{border-left-color:var(--line)}
+.story-nav a.on::before{background:var(--accent);border-color:var(--accent)}
+.hero-index a span::before{content:"◇ ";color:var(--accent-2)}
+
+/* Controles e notas */
+.controls label,.controls legend,.tsel-label,details.filt>summary{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:#5b6d80}
+label.check{font-family:inherit;font-size:13px;letter-spacing:0;text-transform:none}
+.notes-under p,.fonte-grafico,.f-fig figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.02em}
+button.primary,.sheet-close,.fbar-btn{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+
+/* ===================== Metodologia: índice ===================== */
+.toc-bar,.ts-head{display:none}
+.toc-k{margin:0 0 12px;padding-top:12px;border-top:1px solid var(--accent);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.toc{padding:18px 16px}
+.toc nav{display:flex;flex-direction:column;gap:0}
+.toc a{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:baseline;padding:8px 8px 8px 10px;border-left:1px solid var(--line);position:relative;font-size:13px;line-height:1.4;color:#3c4d5f;text-decoration:none;transition:background .15s,color .15s}
+.toc a .n{font-family:var(--mono);font-size:11px;color:#8aa3b8;font-variant-numeric:tabular-nums}
+.toc a.l3{padding-left:22px;grid-template-columns:52px 1fr;font-size:12.5px;color:#5b6d80}
+.toc a::before{content:"";position:absolute;left:-5px;top:13px;width:8px;height:8px;background:#fff;border:1px solid #c3d1de;transform:rotate(45deg);transition:background .15s,border-color .15s}
+.toc a.l3::before{width:6px;height:6px;left:-4px;top:14px}
+.toc a:hover{background:#f4f8fc;color:#122b40}
+.toc a.on{background:transparent;color:#122b40;font-weight:600;border-left-color:var(--line)}
+.toc a.on::before{background:var(--accent);border-color:var(--accent)}
+.toc a.on .n{color:var(--accent)}
+.mt-body h2,.mt-body h3{font-family:var(--display);font-weight:400}
+.mt-body h2{font-size:clamp(26px,3.2vw,36px);border-top:1px solid var(--accent)}
+.mt-body h3{font-weight:500;font-size:21px}
+
+@media(max-width:850px){
+ #view-method .toc{position:sticky!important;top:var(--tabs-h,56px)!important;z-index:440;margin:-8px -10px 14px!important;padding:0!important;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;max-height:none!important;overflow:visible!important}
+ .toc-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 14px 13px;background:none;border:0;font:inherit;color:#122b40;cursor:pointer;position:relative;text-align:left}
+ .tb-n{font-size:11.5px;letter-spacing:.06em;color:var(--accent);white-space:nowrap}
+ .toc-bar em{font-family:var(--display);font-style:normal;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s}
+ .tb-btn{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:#122b40;padding:7px 10px;white-space:nowrap}
+ .tb-btn b{font-weight:400;display:inline-block;transition:transform .2s}
+ #mt_aside.open .tb-btn b{transform:rotate(180deg)}
+ .tb-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform-origin:0 0;transform:scaleX(0);transition:transform .1s linear}
+ .toc-k{display:none}
+ .toc-sheet{display:none}
+ #mt_aside.open .toc-sheet{display:block;position:fixed;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;overscroll-behavior:contain;z-index:900;background:#fff;border-top:3px solid #122b40;padding:0 16px calc(18px + env(safe-area-inset-bottom));animation:sheetup .2s ease-out}
+ .ts-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:#fff;padding:14px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+ .ts-head strong{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500}
+ .ts-close{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:none;border:1px solid #122b40;color:#122b40;padding:7px 12px;cursor:pointer}
+ #view-method .toc nav{display:flex!important;max-height:none!important;overflow:visible!important;padding:4px 0 0 6px!important;border-top:0!important}
+ .toc a{padding:12px 8px 12px 14px;font-size:14px}
+ .toc a.l3{padding-left:26px;font-size:13.5px}
+ .toc a::before{top:17px}.toc a.l3::before{top:18px}
+}
+
+/* Celular: cabeçalho de capítulo e abertura */
+@media(max-width:520px){.hero h2{font-size:clamp(38px,11vw,48px)}.chap-head h2{font-size:clamp(30px,8.6vw,38px)}.tab{font-size:12px;padding:12px 10px 9px}}
+.toc a.on{border-left-width:1px}
+@media(max-width:850px){#view-method .toc{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fff!important}#view-method #mt_aside.open{z-index:950!important}}
+.controls select,.controls input[type=search],.controls button.linkbtn,.tsel input{font-family:Inter,"Inter Fallback",system-ui,sans-serif;letter-spacing:0;text-transform:none;font-size:14px;font-weight:400;color:var(--ink)}
+.controls button.linkbtn{font-size:12.5px;font-weight:600;color:var(--accent)}
