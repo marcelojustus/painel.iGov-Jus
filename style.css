@@ -755,6 +755,8 @@ th{background:#f5f7fa}
 .team-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px}
 .avatar{max-width:160px}
 .member strong{font-family:var(--serif);font-size:17px}
+.member strong a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:#9fb6c9}
+.member strong a:hover{color:#245b85;text-decoration-color:currentColor}
 
 /* Alinhamento: título superior e abas começam na mesma margem do conteúdo da aba aberta */
 :root{--pad:clamp(12px,3vw,40px);--frame-left:max(var(--pad),calc((100% - 1600px)/2 + var(--pad)))}
